@@ -22,3 +22,9 @@ __pycache__/
 # summary.md is tracked. Add two lines per paper; rule and reasons in papers/README.md.
 papers/greenblatt_2024_alignment_faking/paper.md
 papers/greenblatt_2024_alignment_faking/figures/
+papers/jurkovic_2026_alignment_overfitting/paper.md
+papers/jurkovic_2026_alignment_overfitting/figures/
+papers/pan_2026_alignment_assessments/paper.md
+papers/pan_2026_alignment_assessments/figures/
+papers/greenblatt_2026_current_ais_misaligned/paper.md
+papers/greenblatt_2026_current_ais_misaligned/figures/
