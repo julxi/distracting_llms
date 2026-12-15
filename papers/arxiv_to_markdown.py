@@ -4,7 +4,9 @@
 # ///
 """Import an arXiv paper as Markdown.
 
-Usage:  python papers/arxiv_to_markdown.py 2412.14093v2 greenblatt_2024_alignment_faking
+Usage:  uv run papers/arxiv_to_markdown.py 2412.14093v2 greenblatt_2024_alignment_faking
+
+Full procedure, including the licence check: docs/procedures/paper_download.md
 
 Writes papers/<folder>/paper.md and papers/<folder>/figures/. Never touches summary.md.
 The source is arXiv's HTML rendering, not the PDF, because it keeps tables, footnotes and
@@ -21,6 +23,7 @@ import pathlib
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -39,6 +42,16 @@ def fetch(url):
     request = urllib.request.Request(url, headers={"User-Agent": "paper-import-script"})
     with urllib.request.urlopen(request, timeout=120) as response:
         return response.read()
+
+
+def fetch_figure(arxiv_id, source):
+    """Most papers use the first address; figures outside the LaTeX root folder need the second."""
+    try:
+        return fetch(f"https://arxiv.org/html/{source}")
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        return fetch(f"https://arxiv.org/html/{arxiv_id}/{source}")
 
 
 def classes(node):
@@ -88,6 +101,7 @@ class Converter:
         self.arxiv_id = arxiv_id
         self.figures = {}    # source path -> local file name
         self.footnotes = []  # (label, markdown)
+        self.in_table = False
 
     # ---- inline -------------------------------------------------------------
     def inline(self, node):
@@ -99,7 +113,11 @@ class Converter:
             return self.footnote(node)
         cls = classes(node)
         if node.name == "math":
-            return f"${squash(node['alttext']).strip()}$"
+            tex = squash(node["alttext"]).strip()
+            if self.in_table:
+                # A bare | would end the cell, and escaping it as \\| would turn |x| into the norm of x.
+                tex = tex.replace("\\|", "\\Vert ").replace("|", "\\vert ")
+            return f"${tex}$"
         if node.name == "br":
             return " "
         if node.name in ("img", "object"):
@@ -111,6 +129,8 @@ class Converter:
         if node.name not in INLINE_TAGS and node.name not in BLOCK_TAGS:
             raise ValueError(f"unknown inline element <{node.name}> class={cls}")
         text = self.children(node)
+        if node.name in ("td", "th") or "ltx_td" in cls:
+            return f"{text} "  # cell of a nested table: keep its words apart
         if node.name == "a" and node.get("href", "").startswith("http") and "arxiv.org/html" not in node["href"]:
             return f"[{text.strip()}]({node['href']})" if text.strip() else text
         if "ltx_font_bold" in cls:
@@ -126,7 +146,7 @@ class Converter:
         source = node["data"] if node.name == "object" else node["src"]
         if source.startswith("data:"):
             raise ValueError("embedded data image inside the article is not handled")
-        name = source.split("/", 1)[1].replace("/", "__")
+        name = source.split("/", 1)[1].replace("../", "").replace("/", "__")
         self.figures[source] = name
         return f"![{name}](figures/{name})"
 
@@ -170,33 +190,30 @@ class Converter:
         fence = "`" * max(3, 1 + max((len(m) for m in re.findall(r"`+", text)), default=0))
         return f"{fence}text\n{text}\n{fence}"
 
+    # ---- equations ----------------------------------------------------------
+    def equations(self, node):
+        """LaTeXML lays displayed equations out as tables; write one display formula per row."""
+        out = []
+        for row in node.find_all("tr"):
+            tex = " ".join(squash(m["alttext"]).strip() for m in row.find_all("math"))
+            number = " ".join(tag.get_text(strip=True)
+                              for tag in row.select(".ltx_tag_equation, .ltx_tag_equationgroup"))
+            rest = row.get_text(" ", strip=True) if not tex else ""
+            if tex:
+                out.append(f"$${tex}$$ {number}".rstrip())
+            elif rest:
+                out.append(escape(squash(rest)))
+        return out
+
     # ---- tables -------------------------------------------------------------
     def table(self, node):
         """Pipe table. A merged cell's text is repeated in every row it spans, so that each row
         reads correctly alone; across columns it is written once and followed by blanks."""
-        rows, carried = [], {}  # carried: column -> (text, rows still to fill)
-        for row in node.find_all(lambda t: t.name == "tr" or "ltx_tr" in classes(t)):
-            cells = []
-
-            def fill_carried():
-                while len(cells) in carried:
-                    column = len(cells)
-                    text, left = carried.pop(column)
-                    cells.append(text)
-                    if left > 1:
-                        carried[column] = (text, left - 1)
-
-            for cell in row.find_all(lambda t: t.name in ("td", "th") or "ltx_td" in classes(t)):
-                fill_carried()
-                text = squash(self.children(cell)).strip().replace("|", "\\|")
-                rowspan = int(cell.get("rowspan", "1"))
-                for offset in range(int(cell.get("colspan", "1"))):
-                    value = text if offset == 0 else ""
-                    if rowspan > 1:
-                        carried[len(cells)] = (value, rowspan - 1)
-                    cells.append(value)
-            fill_carried()
-            rows.append(cells)
+        self.in_table = True
+        try:
+            rows = self.table_rows(node)
+        finally:
+            self.in_table = False
         if not rows:
             raise ValueError(f"table without rows: {node.get('id')}")
         if not any(any(r) for r in rows):
@@ -208,6 +225,43 @@ class Converter:
         rows = [r + [""] * (width - len(r)) for r in rows]
         out = ["| " + " | ".join(r) + " |" for r in rows]
         return "\n".join([out[0], "|" + "---|" * width, *out[1:]])
+
+    def table_rows(self, node):
+        def is_table(tag):
+            return tag.name == "table" or "ltx_tabular" in classes(tag)
+
+        def own(found):
+            # LaTeX multi-line cells arrive as tables inside cells; their rows are not rows of this table.
+            return [tag for tag in found if tag.find_parent(is_table) is node]
+
+        def span(cell):
+            styled = re.search(r"ltx_colspan_(\d+)", " ".join(classes(cell)))
+            return int(cell.get("colspan") or (styled.group(1) if styled else 1))
+
+        rows, carried = [], {}  # carried: column -> (text, rows still to fill)
+        for row in own(node.find_all(lambda t: t.name == "tr" or "ltx_tr" in classes(t))):
+            cells = []
+
+            def fill_carried():
+                while len(cells) in carried:
+                    column = len(cells)
+                    text, left = carried.pop(column)
+                    cells.append(text)
+                    if left > 1:
+                        carried[column] = (text, left - 1)
+
+            for cell in own(row.find_all(lambda t: t.name in ("td", "th") or "ltx_td" in classes(t))):
+                fill_carried()
+                text = squash(self.children(cell)).strip().replace("|", "\\|")
+                rowspan = int(cell.get("rowspan", "1"))
+                for offset in range(span(cell)):
+                    value = text if offset == 0 else ""
+                    if rowspan > 1:
+                        carried[len(cells)] = (value, rowspan - 1)
+                    cells.append(value)
+            fill_carried()
+            rows.append(cells)
+        return rows
 
     # ---- blocks -------------------------------------------------------------
     def blocks(self, node):
@@ -239,6 +293,8 @@ class Converter:
             return [self.fenced(box) for box in boxes]
         if "ltx_listing" in cls:
             return [self.fenced(node)]
+        if node.name == "table" and cls & {"ltx_equation", "ltx_equationgroup", "ltx_eqn_table"}:
+            return self.equations(node)
         if node.name == "table" or "ltx_tabular" in cls:
             return [text for text in [self.table(node)] if text]
         if node.name in ("ul", "ol"):
@@ -293,8 +349,10 @@ def main(arxiv_id, folder):
     soup = BeautifulSoup(fetch(f"https://arxiv.org/html/{arxiv_id}").decode("utf8"), "lxml")
     article = soup.select_one("article.ltx_document")
     assert article is not None, "no arXiv HTML version of this paper"
-    if article.select(".ltx_ERROR"):
-        raise ValueError("arXiv's own conversion reports errors in this paper")
+    for error in article.select(".ltx_ERROR"):
+        # Usually one unsupported LaTeX package in one figure, so not worth rejecting the paper.
+        print(f"WARNING: arXiv could not convert {error.get_text()!r}; content near it may be missing or "
+              f"garbled: {squash(error.parent.get_text())[:120]!r}")
     # Dropped on purpose: authors come from the arXiv API (the HTML mangles affiliations),
     # ltx_listing_data is a base64 duplicate of each listing.
     for junk in article.select(".ltx_authors, .ltx_dates, .ltx_listing_data, nav, button, script, style, h1.ltx_title_document"):
@@ -318,10 +376,11 @@ def main(arxiv_id, folder):
               f"Layout, and colour or bold inside transcripts, are lost. Figure, table and footnote numbers in the text can differ from the PDF; check the PDF before citing one. Do not edit; cite the original.\n\n---\n\n")
     target = PAPERS / folder
     (target / "figures").mkdir(parents=True, exist_ok=True)
-    (target / "paper.md").write_text(header + body + "\n\n---\n\n## Footnotes\n\n" + notes + "\n", encoding="utf8")
     for source, name in converter.figures.items():
-        (target / "figures" / name).write_bytes(fetch(f"https://arxiv.org/html/{source}"))
+        (target / "figures" / name).write_bytes(fetch_figure(arxiv_id, source))
         time.sleep(0.5)
+    # Written last, so that a failed run never leaves a paper.md that looks complete.
+    (target / "paper.md").write_text(header + body + "\n\n---\n\n## Footnotes\n\n" + notes + "\n", encoding="utf8")
 
     missing = source_words - words(body + "\n" + notes)
     print(f"{folder}: {sum(source_words.values())} source words, {len(converter.figures)} figures, "
