@@ -17,3 +17,8 @@ __pycache__/
 
 # OS noise
 .DS_Store
+
+# Papers whose licence does not permit redistribution: the full text stays local, only
+# summary.md is tracked. Add two lines per paper; rule and reasons in papers/README.md.
+papers/greenblatt_2024_alignment_faking/paper.md
+papers/greenblatt_2024_alignment_faking/figures/
