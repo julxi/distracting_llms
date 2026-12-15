@@ -9,6 +9,7 @@ Usage:  uv run papers/arxiv_to_markdown.py 2412.14093v2 greenblatt_2024_alignmen
 Full procedure, including the licence check: docs/procedures/paper_download.md
 
 Writes papers/<folder>/paper.md and papers/<folder>/figures/. Never touches summary.md.
+Figures are saved as PNG only, because agents cannot view SVG; needs rsvg-convert (docs/TOOLS.md).
 The source is arXiv's HTML rendering, not the PDF, because it keeps tables, footnotes and
 formulas as structure. Papers without an arXiv HTML version need another route.
 
@@ -21,6 +22,8 @@ survives and prints any that do not; read that list before trusting the output.
 import collections
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -45,13 +48,20 @@ def fetch(url):
 
 
 def fetch_figure(arxiv_id, source):
-    """Most papers use the first address; figures outside the LaTeX root folder need the second."""
+    """Return the figure's bytes, with SVG converted to PNG."""
+    # Most papers use the first address; figures outside the LaTeX root folder need the second.
     try:
-        return fetch(f"https://arxiv.org/html/{source}")
+        data = fetch(f"https://arxiv.org/html/{source}")
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise
-        return fetch(f"https://arxiv.org/html/{arxiv_id}/{source}")
+        data = fetch(f"https://arxiv.org/html/{arxiv_id}/{source}")
+    if source.endswith(".svg"):
+        # 1600 pixels wide keeps small chart labels readable; white because SVG backgrounds are transparent.
+        data = subprocess.run(["rsvg-convert", "--width", "1600", "--keep-aspect-ratio", "--background-color", "white"],
+                              input=data, stdout=subprocess.PIPE, check=True).stdout
+        assert data.startswith(b"\x89PNG"), f"conversion of {source} did not produce a PNG"
+    return data
 
 
 def classes(node):
@@ -147,6 +157,10 @@ class Converter:
         if source.startswith("data:"):
             raise ValueError("embedded data image inside the article is not handled")
         name = source.split("/", 1)[1].replace("../", "").replace("/", "__")
+        if name.endswith(".svg"):
+            name = name.removesuffix(".svg") + ".png"  # converted in fetch_figure
+        if self.figures.get(source, name) != name or name in (n for s, n in self.figures.items() if s != source):
+            raise ValueError(f"two figures would be saved as {name}")
         self.figures[source] = name
         return f"![{name}](figures/{name})"
 
@@ -345,6 +359,8 @@ def words(text):
 def main(arxiv_id, folder):
     if not re.fullmatch(r"\d{4}\.\d{4,5}v\d+", arxiv_id):
         raise ValueError("give the arXiv ID with its version, e.g. 2412.14093v2, so the copy is reproducible")
+    if not shutil.which("rsvg-convert"):
+        raise RuntimeError("rsvg-convert is missing; see docs/TOOLS.md")
     meta = metadata(arxiv_id)
     soup = BeautifulSoup(fetch(f"https://arxiv.org/html/{arxiv_id}").decode("utf8"), "lxml")
     article = soup.select_one("article.ltx_document")
