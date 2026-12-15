@@ -25,6 +25,18 @@ Where things go and what may be committed: `papers/README.md`. Check there first
 
 4. **Check the copy** (next section), write `summary.md`, and add the paper to the table in `papers/README.md`.
 
+## Import a blog post (Substack or LessWrong)
+
+```bash
+uv run papers/post_to_markdown.py https://blog.redwoodresearch.org/p/current-ais-seem-pretty-misaligned greenblatt_2026_current_ais_misaligned
+```
+
+- Works for any Substack blog, also under its own domain, and for `www.lesswrong.com`. Other sites stop with an error.
+- The header of `paper.md` shows the licence the page states, and any copyright notice. Apply the table in `papers/README.md` **before** committing.
+- Comments are not imported. Posts have no version number, so the header records the import date.
+- It prints what it left out, dead images, and missing words. Read those lines, and compare the number of figures with the post.
+- LessWrong posts come through the mirror `www.greaterwrong.com`. On 26-12-15 the mirror stopped answering after repeated requests (cause not confirmed), so fetch each post once and do not retry in a loop.
+
 ## Checking a copy
 
 The script prints how many source words are missing from the Markdown. A few names glued to digits are harmless. It also warns about uneven tables and about parts arXiv could not convert; look at each of those places.
@@ -90,7 +102,7 @@ The script saves every figure as PNG and converts SVGs on the way, because agent
 
 - **No HTML version on arXiv:** the script stops with an error. We have not needed another route yet. The PDF with `pdftotext -layout` gives readable text, but tables and formulas need repair by hand.
 - **Other PDFs** (ACL Anthology, for example): `curl -sSL -o paper.pdf <url>`, then `pdftotext -layout paper.pdf -`.
-- **LessWrong** refuses downloads (error 429). The same address on `www.greaterwrong.com` works.
+- **LessWrong** refuses downloads (error 429). The same address on `www.greaterwrong.com` works; `papers/post_to_markdown.py` uses it.
 - **Anthropic's blogs** (`alignment.anthropic.com`, `www.anthropic.com/research`) download normally as HTML.
 
 Extend this file when you find a route that works or a new way for an import to fail.

@@ -22,7 +22,7 @@ A team of one, so no user-identification step is needed.
 
 ## Current status and goals
 
-A first literature review asks whether LLM alignment is only superficial, and what that implies for distraction experiments. It proposes candidate behaviours (self-preservation bias, shutdown resistance) and a hypothesis; the research question and scope still need Julian's confirmation. No experiments have been run.
+Two literature reviews cover whether LLM alignment is only superficial, and who argues that it may be shallow even though gaps are hard to find. They propose a hypothesis, candidate behaviours and a first experiment design; the research question and scope still need Julian's confirmation. No experiments have been run.
 
 ## Maintenance
 
@@ -40,5 +40,5 @@ All discussions live in `convos/{user}/`. **When starting a new topic, add a row
 | Date | User | Topic | Status | SUMMARY | LOG |
 |------|------|-------|--------|---------|-----|
 | 26-12-15 | julian | Project setup (memory system, team, git workflow) | Done | [SUMMARY](convos/julian/26-12-15_project_setup_SUMMARY.md) | [LOG](convos/julian/26-12-15_project_setup_LOG.md) |
-| 26-12-15 | julian | Is LLM alignment superficial? (literature review, with implications for distraction experiments) | Review written; awaiting Julian's answers on scope | [SUMMARY](convos/julian/26-12-15_superficial_alignment_SUMMARY.md) | [LOG](convos/julian/26-12-15_superficial_alignment_LOG.md) |
+| 26-12-15 | julian | Is LLM alignment superficial? (literature review, with implications for distraction experiments) | Two reviews written (is it true; who argues that gaps are just hard to find); awaiting Julian's answers on scope | [SUMMARY](convos/julian/26-12-15_superficial_alignment_SUMMARY.md) | [LOG](convos/julian/26-12-15_superficial_alignment_LOG.md) |
 | 26-12-15 | julian | Code checks (`make check`: linting, formatting, types, tests; also run by a git hook) | Done | [SUMMARY](convos/julian/26-12-15_code_checks_SUMMARY.md) | [LOG](convos/julian/26-12-15_code_checks_LOG.md) |
