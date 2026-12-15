@@ -1,0 +1,45 @@
+# Configures the code checks (`make check`) for the whole repository. This is not an installable package.
+# Scripts with inline dependencies (`# /// script`) ignore this file when run with `uv run`.
+
+[project]
+name = "distracting-llms-checks"
+version = "0"
+requires-python = ">=3.10"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "ruff",
+    # Imported by the checked scripts; mypy needs them installed to check how they are used.
+    "beautifulsoup4",
+    "lxml",
+]
+
+[tool.ruff]
+line-length = 120
+# Ruff also formats Python blocks inside Markdown. LOGs are append-only and paper copies must stay as imported.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", # style errors, unused and undefined names
+    "I",           # import order
+    "B",           # likely bugs
+    "UP",          # outdated syntax
+    # The "fail loudly" rule in CLAUDE.md, as far as a linter can check it:
+    "BLE",         # `except Exception` that swallows the error
+    "S110", "S112", # `except: pass` and `except: continue`
+    "PLW1510",     # subprocess.run without an explicit `check=`
+]
+ignore = ["E501"] # the formatter wraps code; long strings and comments are left alone
+
+[tool.mypy]
+# Only folders whose dependencies are in the dev group above. Code under projects/ has its own
+# dependencies and environment, so it needs its own mypy run.
+files = ["papers"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
