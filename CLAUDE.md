@@ -9,7 +9,9 @@ This file is the always-loaded core of the Epistemic Memory system: a set of fil
   - `multi_agent_debate.md` — before starting a multi-agent debate
   - `self_contained_check.md` — before delivering an artifact others will read without your context
   - `research_heuristics.md` — when planning a research experiment or a multi-run research effort, and before writing up results for the user (heuristics from experience, not rules)
+  - `paper_download.md` — before downloading, searching for, or importing a paper (arXiv search, abstracts, full text, conversion to Markdown, licence check)
   - `outward_text.md` — before finalizing any text that goes to people outside the project (LLM-ism check; on first use, asks the user for writing samples and creates `convos/{user}/voice_profile.md`)
+- **`docs/TOOLS.md`** — command-line tools agents need here, with install commands. Read it when a command is missing, before installing anything, or when setting up a new machine.
 - **`docs/HOW_TO_USE.md`** — the human-facing guide. Read it when helping a user who is new to the system.
 
 **Always read `README.md` at the start of a session — even when the user gives you a specific task.** The README holds the conversation index and the team list; if you skip it you won't know what related prior work exists. If you are a sub-agent spawned by another agent: read what your spawning agent told you to read; if it gave no reading instructions and your task is substantive, default to reading README. When you spawn a sub-agent, decide explicitly what it should read and state it in its prompt — sub-agents receive CLAUDE.md automatically but not README.

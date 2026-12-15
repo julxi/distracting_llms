@@ -98,3 +98,12 @@ Research code needs fewer tests than production code, but some are still worth h
 ## Additional instructions
 
 > Put additional instructions here, based on the needs of the project and the policies of the user or their company: preferred languages and frameworks, API-call patterns, data-handling and provider policies, testing standards, CI conventions. The template deliberately leaves this open — these choices are yours.
+
+### Code checks
+
+Run `make check` from the repository root before committing code. It changes no code and stops at the first failing check: ruff lint, ruff formatting, mypy (types), then the tests. `make fix` formats the code and applies safe lint fixes. `uv` installs the tools by itself, at the versions in `uv.lock`; the rules and the reasons for them are in `pyproject.toml`.
+
+- **A git hook runs the same checks** before every commit that contains code, on the staged files. Switch it on once per clone with `make hooks`. If it stops a commit, fix the cause; agents do not use `--no-verify`.
+- **New code under `projects/`:** ruff covers it automatically. mypy and the tests cover only `papers/`, because each project has its own dependencies; give a new project its own runs and add them to the `types` and `test` targets in the `Makefile`.
+- **Silence a false alarm on its own line, with a reason** (`# noqa: B023 - called within the same iteration`), not by switching the rule off for the whole repository.
+- **The checks cannot see most silent failures.** They catch swallowed exceptions, but not a `d.get(key, default)` that hides a missing key, nor wrong output of the right shape.

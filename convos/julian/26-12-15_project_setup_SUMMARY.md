@@ -1,6 +1,6 @@
 # SUMMARY: Project setup
 
-**Last updated:** 26-12-15 (initial setup)
+**Last updated:** 26-12-15 (first research topic started; backlink added)
 
 The repository was configured from the Epistemic Memory template.
 
@@ -13,8 +13,8 @@ The repository was configured from the Epistemic Memory template.
 ## Open items
 
 - Confirm or correct the reading of the research question above.
-- Start the first research topic (suggested: the literature review).
 
 ## Source files
 
 - LOG: `convos/julian/26-12-15_project_setup_LOG.md`
+- See also: `convos/julian/26-12-15_superficial_alignment_SUMMARY.md` — first literature review; proposes candidate behaviours and a distraction hypothesis

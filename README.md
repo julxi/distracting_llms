@@ -6,6 +6,14 @@ Not settled yet: what counts as a "distraction", which behaviours and models are
 
 This project uses the [Epistemic Memory](https://github.com/FlorianDietz/EpistemicMemory) conventions: all project memory lives in LOG/SUMMARY file pairs under `convos/`, governed by [CLAUDE.md](CLAUDE.md). Human guide: [docs/HOW_TO_USE.md](docs/HOW_TO_USE.md). Open ideas and deferred items: [FUTURE_WORK.md](FUTURE_WORK.md). Workflow problems and lessons: [FEEDBACK.md](FEEDBACK.md).
 
+## Papers
+
+Selected papers are stored in [papers/](papers/README.md) as Markdown, each with a summary written by agents. Before you look up a paper elsewhere, check there; when you need a fact its summary lacks, look it up in the full text and consider adding it.
+
+## Setup
+
+The command-line tools that agents need, with install commands: [docs/TOOLS.md](docs/TOOLS.md).
+
 ## Team
 
 A team of one, so no user-identification step is needed.
@@ -14,7 +22,7 @@ A team of one, so no user-identification step is needed.
 
 ## Current status and goals
 
-The memory system is set up; no research topic has been started. Suggested first topic `[assumed]`: a literature review that pins down the research question and collects candidate bad behaviours beyond instrumental convergence.
+A first literature review asks whether LLM alignment is only superficial, and what that implies for distraction experiments. It proposes candidate behaviours (self-preservation bias, shutdown resistance) and a hypothesis; the research question and scope still need Julian's confirmation. No experiments have been run.
 
 ## Maintenance
 
@@ -32,3 +40,5 @@ All discussions live in `convos/{user}/`. **When starting a new topic, add a row
 | Date | User | Topic | Status | SUMMARY | LOG |
 |------|------|-------|--------|---------|-----|
 | 26-12-15 | julian | Project setup (memory system, team, git workflow) | Done | [SUMMARY](convos/julian/26-12-15_project_setup_SUMMARY.md) | [LOG](convos/julian/26-12-15_project_setup_LOG.md) |
+| 26-12-15 | julian | Is LLM alignment superficial? (literature review, with implications for distraction experiments) | Review written; awaiting Julian's answers on scope | [SUMMARY](convos/julian/26-12-15_superficial_alignment_SUMMARY.md) | [LOG](convos/julian/26-12-15_superficial_alignment_LOG.md) |
+| 26-12-15 | julian | Code checks (`make check`: linting, formatting, types, tests; also run by a git hook) | Done | [SUMMARY](convos/julian/26-12-15_code_checks_SUMMARY.md) | [LOG](convos/julian/26-12-15_code_checks_LOG.md) |
