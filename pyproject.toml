@@ -12,8 +12,9 @@ package = false
 [dependency-groups]
 dev = [
     "mypy",
+    "pytest",
     "ruff",
-    # Imported by the checked scripts; mypy needs them installed to check how they are used.
+    # Imported by the checked scripts; mypy and the tests need them.
     "beautifulsoup4",
     "lxml",
 ]
@@ -35,6 +36,10 @@ select = [
     "PLW1510",     # subprocess.run without an explicit `check=`
 ]
 ignore = ["E501"] # the formatter wraps code; long strings and comments are left alone
+
+[tool.pytest.ini_options]
+testpaths = ["papers"] # same reason as for mypy below
+addopts = "-q"
 
 [tool.mypy]
 # Only folders whose dependencies are in the dev group above. Code under projects/ has its own

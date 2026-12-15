@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs `make check` before a commit that contains code. Switch it on once per clone: make hooks
+# Skip it for one commit: git commit --no-verify
+set -eu
+
+# Records (LOGs, SUMMARYs, docs) need no code checks, so committing them stays instant.
+if git diff --cached --quiet --no-renames -- '*.py' '*.pyi' '*.ipynb' '*.toml' uv.lock Makefile .githooks; then
+    exit 0
+fi
+
+# Checks a copy of the staged files, not the working folder: otherwise an unfinished edit would
+# block the commit, and a fix that was never staged would let a broken commit through.
+root=$(git rev-parse --show-toplevel)
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+git checkout-index --all --prefix="$staged/"
+
+# Git sets these for hooks; tools started below must not mistake the copy for the repository.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
+
+if ! UV_PROJECT_ENVIRONMENT="$root/.venv" make --no-print-directory -C "$staged" check; then
+    echo "Commit stopped: the staged code fails 'make check'. Try 'make fix', then stage the changes." >&2
+    exit 1
+fi
