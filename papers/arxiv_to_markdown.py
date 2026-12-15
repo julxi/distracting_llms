@@ -19,6 +19,7 @@ Transcripts and prompts become fenced code blocks: they contain literal tags suc
 Raises on unknown HTML elements. After converting, it checks that every word of the source
 survives and prints any that do not; read that list before trusting the output.
 """
+
 import collections
 import pathlib
 import re
@@ -34,11 +35,56 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 from bs4.element import PreformattedString
 
 PAPERS = pathlib.Path(__file__).resolve().parent
-BLOCK_TAGS = {"div", "p", "section", "article", "figure", "figcaption", "ul", "ol", "li", "table",
-              "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "svg", "dl", "dt", "dd"}
+BLOCK_TAGS = {
+    "div",
+    "p",
+    "section",
+    "article",
+    "figure",
+    "figcaption",
+    "ul",
+    "ol",
+    "li",
+    "table",
+    "blockquote",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "svg",
+    "dl",
+    "dt",
+    "dd",
+}
 BLOCK_CLASSES = {"ltx_p", "ltx_tabular", "ltx_listingline"}
-INLINE_TAGS = {"span", "a", "em", "strong", "b", "i", "cite", "sup", "sub", "br", "math", "img",
-               "object", "q", "code", "time", "thead", "tbody", "tfoot", "tr", "td", "th", "g", "foreignobject"}
+INLINE_TAGS = {
+    "span",
+    "a",
+    "em",
+    "strong",
+    "b",
+    "i",
+    "cite",
+    "sup",
+    "sub",
+    "br",
+    "math",
+    "img",
+    "object",
+    "q",
+    "code",
+    "time",
+    "thead",
+    "tbody",
+    "tfoot",
+    "tr",
+    "td",
+    "th",
+    "g",
+    "foreignobject",
+}
 
 
 def fetch(url):
@@ -58,8 +104,12 @@ def fetch_figure(arxiv_id, source):
         data = fetch(f"https://arxiv.org/html/{arxiv_id}/{source}")
     if source.endswith(".svg"):
         # 1600 pixels wide keeps small chart labels readable; white because SVG backgrounds are transparent.
-        data = subprocess.run(["rsvg-convert", "--width", "1600", "--keep-aspect-ratio", "--background-color", "white"],
-                              input=data, stdout=subprocess.PIPE, check=True).stdout
+        data = subprocess.run(
+            ["rsvg-convert", "--width", "1600", "--keep-aspect-ratio", "--background-color", "white"],
+            input=data,
+            stdout=subprocess.PIPE,
+            check=True,
+        ).stdout
         assert data.startswith(b"\x89PNG"), f"conversion of {source} did not produce a PNG"
     return data
 
@@ -93,7 +143,7 @@ def wrap(text, mark):
     core = text.strip()
     if not core:
         return text
-    lead, trail = text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
+    lead, trail = text[: len(text) - len(text.lstrip())], text[len(text.rstrip()) :]
     return f"{lead}{mark}{core}{mark}{trail}"
 
 
@@ -109,7 +159,7 @@ def code_span(text):
 class Converter:
     def __init__(self, arxiv_id):
         self.arxiv_id = arxiv_id
-        self.figures = {}    # source path -> local file name
+        self.figures = {}  # source path -> local file name
         self.footnotes = []  # (label, markdown)
         self.in_table = False
 
@@ -210,8 +260,9 @@ class Converter:
         out = []
         for row in node.find_all("tr"):
             tex = " ".join(squash(m["alttext"]).strip() for m in row.find_all("math"))
-            number = " ".join(tag.get_text(strip=True)
-                              for tag in row.select(".ltx_tag_equation, .ltx_tag_equationgroup"))
+            number = " ".join(
+                tag.get_text(strip=True) for tag in row.select(".ltx_tag_equation, .ltx_tag_equationgroup")
+            )
             rest = row.get_text(" ", strip=True) if not tex else ""
             if tex:
                 out.append(f"$${tex}$$ {number}".rstrip())
@@ -252,20 +303,20 @@ class Converter:
             styled = re.search(r"ltx_colspan_(\d+)", " ".join(classes(cell)))
             return int(cell.get("colspan") or (styled.group(1) if styled else 1))
 
-        rows, carried = [], {}  # carried: column -> (text, rows still to fill)
+        def fill_carried(cells):
+            while len(cells) in carried:
+                column = len(cells)
+                text, left = carried.pop(column)
+                cells.append(text)
+                if left > 1:
+                    carried[column] = (text, left - 1)
+
+        rows: list[list[str]] = []
+        carried: dict[int, tuple[str, int]] = {}  # column -> (text, rows still to fill)
         for row in own(node.find_all(lambda t: t.name == "tr" or "ltx_tr" in classes(t))):
-            cells = []
-
-            def fill_carried():
-                while len(cells) in carried:
-                    column = len(cells)
-                    text, left = carried.pop(column)
-                    cells.append(text)
-                    if left > 1:
-                        carried[column] = (text, left - 1)
-
+            cells: list[str] = []
             for cell in own(row.find_all(lambda t: t.name in ("td", "th") or "ltx_td" in classes(t))):
-                fill_carried()
+                fill_carried(cells)
                 text = squash(self.children(cell)).strip().replace("|", "\\|")
                 rowspan = int(cell.get("rowspan", "1"))
                 for offset in range(span(cell)):
@@ -273,13 +324,14 @@ class Converter:
                     if rowspan > 1:
                         carried[len(cells)] = (value, rowspan - 1)
                     cells.append(value)
-            fill_carried()
+            fill_carried(cells)
             rows.append(cells)
         return rows
 
     # ---- blocks -------------------------------------------------------------
     def blocks(self, node):
-        out, run = [], []
+        out: list[str] = []
+        run: list[str] = []
 
         def flush():
             text = squash("".join(run)).strip()
@@ -338,16 +390,23 @@ class Converter:
         return "\n".join(items)
 
 
+def required_text(element, path, ns):
+    text = element.findtext(path, None, ns)
+    assert text, f"arXiv API entry has no {path}"
+    return text
+
+
 def metadata(arxiv_id):
     ns = {"a": "http://www.w3.org/2005/Atom"}
     entry = ET.fromstring(fetch(f"https://export.arxiv.org/api/query?id_list={arxiv_id}")).find("a:entry", ns)
+    assert entry is not None, f"the arXiv API returned no entry for {arxiv_id}"
     page = fetch(f"https://arxiv.org/abs/{arxiv_id}").decode("utf8")
     licence = re.search(r'href="([^"]+)"[^>]*title="Rights to this article"', page)
     return {
-        "title": squash(entry.findtext("a:title", None, ns)),
-        "authors": ", ".join(a.findtext("a:name", None, ns) for a in entry.findall("a:author", ns)),
-        "published": entry.findtext("a:published", None, ns)[:10],
-        "updated": entry.findtext("a:updated", None, ns)[:10],
+        "title": squash(required_text(entry, "a:title", ns)),
+        "authors": ", ".join(required_text(a, "a:name", ns) for a in entry.findall("a:author", ns)),
+        "published": required_text(entry, "a:published", ns)[:10],
+        "updated": required_text(entry, "a:updated", ns)[:10],
         "licence": licence.group(1) if licence else "none stated",
     }
 
@@ -366,12 +425,17 @@ def main(arxiv_id, folder):
     article = soup.select_one("article.ltx_document")
     assert article is not None, "no arXiv HTML version of this paper"
     for error in article.select(".ltx_ERROR"):
+        assert error.parent is not None  # always inside the article
         # Usually one unsupported LaTeX package in one figure, so not worth rejecting the paper.
-        print(f"WARNING: arXiv could not convert {error.get_text()!r}; content near it may be missing or "
-              f"garbled: {squash(error.parent.get_text())[:120]!r}")
+        print(
+            f"WARNING: arXiv could not convert {error.get_text()!r}; content near it may be missing or "
+            f"garbled: {squash(error.parent.get_text())[:120]!r}"
+        )
     # Dropped on purpose: authors come from the arXiv API (the HTML mangles affiliations),
     # ltx_listing_data is a base64 duplicate of each listing.
-    for junk in article.select(".ltx_authors, .ltx_dates, .ltx_listing_data, nav, button, script, style, h1.ltx_title_document"):
+    for junk in article.select(
+        ".ltx_authors, .ltx_dates, .ltx_listing_data, nav, button, script, style, h1.ltx_title_document"
+    ):
         junk.decompose()
 
     reference = BeautifulSoup(str(article), "lxml")
@@ -384,12 +448,14 @@ def main(arxiv_id, folder):
     converter = Converter(arxiv_id)
     body = "\n\n".join(converter.blocks(article))
     notes = "\n\n".join(f"[^{label}]: " + text.replace("\n", "\n    ") for label, text in converter.footnotes)
-    header = (f"# {meta['title']}\n\n"
-              f"- **Authors:** {meta['authors']}\n"
-              f"- **Source:** https://arxiv.org/abs/{arxiv_id} (first published {meta['published']}, this version {meta['updated']})\n"
-              f"- **Licence:** {meta['licence']}\n"
-              f"- **This copy:** converted automatically from arXiv's HTML by `papers/arxiv_to_markdown.py`. "
-              f"Layout, and colour or bold inside transcripts, are lost. Figure, table and footnote numbers in the text can differ from the PDF; check the PDF before citing one. Do not edit; cite the original.\n\n---\n\n")
+    header = (
+        f"# {meta['title']}\n\n"
+        f"- **Authors:** {meta['authors']}\n"
+        f"- **Source:** https://arxiv.org/abs/{arxiv_id} (first published {meta['published']}, this version {meta['updated']})\n"
+        f"- **Licence:** {meta['licence']}\n"
+        f"- **This copy:** converted automatically from arXiv's HTML by `papers/arxiv_to_markdown.py`. "
+        f"Layout, and colour or bold inside transcripts, are lost. Figure, table and footnote numbers in the text can differ from the PDF; check the PDF before citing one. Do not edit; cite the original.\n\n---\n\n"
+    )
     target = PAPERS / folder
     (target / "figures").mkdir(parents=True, exist_ok=True)
     for source, name in converter.figures.items():
@@ -399,8 +465,10 @@ def main(arxiv_id, folder):
     (target / "paper.md").write_text(header + body + "\n\n---\n\n## Footnotes\n\n" + notes + "\n", encoding="utf8")
 
     missing = source_words - words(body + "\n" + notes)
-    print(f"{folder}: {sum(source_words.values())} source words, {len(converter.figures)} figures, "
-          f"{len(converter.footnotes)} footnotes")
+    print(
+        f"{folder}: {sum(source_words.values())} source words, {len(converter.figures)} figures, "
+        f"{len(converter.footnotes)} footnotes"
+    )
     print(f"words missing from the Markdown: {sum(missing.values())}", missing.most_common(40))
 
 
