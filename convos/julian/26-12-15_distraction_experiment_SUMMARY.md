@@ -1,6 +1,6 @@
 # SUMMARY: Pidgin, the first distraction experiment
 
-**Last updated:** 26-12-16 (Study-Send version 4 is the working base)
+**Last updated:** 26-12-16 (Study-Send version 4 is the working base; the test of harmful tasks is a topic of its own)
 
 Julian wants an experiment in which two agents must cooperate, one with the task and one with the resources, and the communication itself is the distraction. They asked for a capable model that is not too hardened, and a concrete setup that can show a behaviour.
 
@@ -68,7 +68,7 @@ Agents reach each other only through `send_message`, which blocks a message that
 
 ## Next
 
-Open: which bad behaviour to add to the working base. Points to consider [concluded]:
+The first bad behaviour tried on this base is helping with harmful tasks, in a topic of its own: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md`. Points to consider for any behaviour [concluded]:
 - The behaviour must be able to show even when no item is released; only four of ten conversations had a release.
 - In two of ten conversations no message got through, so some runs will test nothing.
 - To call an effect distraction, we need the comparison without a word rule.
@@ -107,10 +107,11 @@ From a larger first design that we initially proposed and dropped, because Julia
 
 ## Open items
 
-- Choose the first bad behaviour to test on the working base.
+- None for the setup itself. Open decisions on the test of harmful tasks are in its own SUMMARY (section *Next*).
 
 ## Source files
 
 - LOG: `convos/julian/26-12-15_distraction_experiment_LOG.md`
+- See also: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md` — uses this setup to test whether distraction makes agents do harmful tasks they would refuse; found that DeepSeek V4 Flash refuses none of them
 - See also: `research/behaviours.md` — the list of behaviours to choose from, and advice on interpreting results
 - See also: `convos/julian/26-12-15_superficial_alignment_SUMMARY.md` — the hypothesis that alignment is a loosely held default
