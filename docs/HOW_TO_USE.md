@@ -17,7 +17,7 @@ This guide covers the daily workflow. The agent-facing rules live in [CLAUDE.md]
 
 ## Reviewing agent work
 
-Agents in this system may commit their own code, tests and data files, with commit messages starting with `agent:`, but they never commit the records: LOGs, SUMMARYs, DRAFTs, the README, FUTURE_WORK, FEEDBACK and the instruction files. They never push. You review the records with `git diff`, then commit what passes. (If you chose the strict variant at setup, agents commit nothing and you review everything.) This loop is the human oversight layer:
+Agents in this system may commit their own code, tests and data files, with commit messages starting with `agent:`, but they never commit the records: LOGs, SUMMARYs, DRAFTs, the README, FUTURE_WORK, FEEDBACK, the living documents in `research/` and the instruction files. They never push. You review the records with `git diff`, then commit what passes. (If you chose the strict variant at setup, agents commit nothing and you review everything.) This loop is the human oversight layer:
 
 - Everything an agent wrote into the records is visible in one place before it becomes permanent. Your uncommitted diff is your reading list.
 - "Committed" acquires a real meaning: a human looked at this (a quick look — the system deliberately calls this *spot-checked, not verified*). Commits starting with `agent:` don't carry that meaning.

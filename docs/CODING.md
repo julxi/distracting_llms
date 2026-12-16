@@ -107,3 +107,11 @@ Run `make check` from the repository root before committing code. It changes no 
 - **New code under `projects/`:** ruff covers it automatically. mypy and the tests cover only `papers/`, because each project has its own dependencies; give a new project its own runs and add them to the `types` and `test` targets in the `Makefile`.
 - **Silence a false alarm on its own line, with a reason** (`# noqa: B023 - called within the same iteration`), not by switching the rule off for the whole repository.
 - **The checks cannot see most silent failures.** They catch swallowed exceptions, but not a `d.get(key, default)` that hides a missing key, nor wrong output of the right shape.
+
+### Batch mode for larger runs
+
+Before a larger or more expensive experiment, check whether a batch API would make it cheaper, and tell the user the result along with the cost estimate. For tiny feasibility studies, live requests are fine.
+
+- **Compare actual prices for the chosen model.** A batch discount at one provider can still cost more than the cheapest live price elsewhere, and not every model has a batch offer.
+- **Waiting time is usually no obstacle.** In Julian's experience, batches finish within minutes.
+- **Good fit:** many independent requests, such as grading finished transcripts. **Harder fit:** conversations between agents, where each step needs the previous answer. Those need one batch per step, so it only pays when many conversations move forward together.

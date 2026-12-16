@@ -100,6 +100,8 @@ This assumes distraction is meant to affect *bad behaviour*, not task accuracy, 
 
 **Apparent gap.** I found studies of distraction against *refusal*, *goal adherence* and *accuracy*, but none of benign distraction against *misaligned propensity* (self-preservation, sabotage, deception). Basis: two web searches and five narrow arXiv abstract queries. That is enough to call it promising, not enough to claim novelty.
 
+OUTDATED: (26-12-15, Claude Opus 5.5) the "none" above is wrong. *Lost in the Noise* (arXiv 2601.07226) adds irrelevant text to multiple-choice questions about self-preservation. Details and its weaknesses: `convos/julian/26-12-15_behaviour_candidates_LOG.md`, section "What already exists".
+
 **Candidate behaviours, by whether there is a baseline to move**
 
 | Behaviour | Reported baseline | Fit |

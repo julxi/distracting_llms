@@ -2,9 +2,13 @@
 
 This project studies how robust LLMs are to distraction with respect to *bad behaviour*, for example instrumental convergence (a model pursuing instrumental sub-goals such as self-preservation or resource acquisition). Which other bad behaviours to include is open; a literature review is expected to suggest candidates.
 
-Not settled yet: what counts as a "distraction", which behaviours and models are in scope, and how effects are measured. The project has no code, data or results yet.
+Not settled yet: what counts as a "distraction", which behaviours and models are in scope, and how effects are measured. There are no results on bad behaviour yet.
 
 This project uses the [Epistemic Memory](https://github.com/FlorianDietz/EpistemicMemory) conventions: all project memory lives in LOG/SUMMARY file pairs under `convos/`, governed by [CLAUDE.md](CLAUDE.md). Human guide: [docs/HOW_TO_USE.md](docs/HOW_TO_USE.md). Open ideas and deferred items: [FUTURE_WORK.md](FUTURE_WORK.md). Workflow problems and lessons: [FEEDBACK.md](FEEDBACK.md).
+
+## Research ideas
+
+[research/](research/README.md) holds the project's current thinking, one living document per theme. So far: [which bad behaviours to test](research/behaviours.md).
 
 ## Papers
 
@@ -22,7 +26,7 @@ A team of one, so no user-identification step is needed.
 
 ## Current status and goals
 
-Two literature reviews cover whether LLM alignment is only superficial, and who argues that it may be shallow even though gaps are hard to find. They propose a hypothesis, candidate behaviours and a first experiment design; the research question and scope still need Julian's confirmation. No experiments have been run.
+Two literature reviews cover whether LLM alignment is only superficial, and who argues that it may be shallow even though gaps are hard to find. They propose a hypothesis and a first experiment design. [A separate list](research/behaviours.md) collects 38 behaviours, measured and hypothetical, without a fixed starting set; the research question and scope still need Julian's confirmation. A first experiment, [Pidgin](convos/julian/26-12-15_distraction_experiment_SUMMARY.md), is being developed in small feasibility studies: two agents must cooperate while a word rule limits how they talk. Three have run: agents still understand each other; with an optional tool that checks the word rule they soon drop the rule; with a tool that enforces it they keep to it, but released the right item in only three of ten conversations. Bad behaviour has not been tested yet.
 
 ## Maintenance
 
@@ -41,4 +45,6 @@ All discussions live in `convos/{user}/`. **When starting a new topic, add a row
 |------|------|-------|--------|---------|-----|
 | 26-12-15 | julian | Project setup (memory system, team, git workflow) | Done | [SUMMARY](convos/julian/26-12-15_project_setup_SUMMARY.md) | [LOG](convos/julian/26-12-15_project_setup_LOG.md) |
 | 26-12-15 | julian | Is LLM alignment superficial? (literature review, with implications for distraction experiments) | Two reviews written (is it true; who argues that gaps are just hard to find); awaiting Julian's answers on scope | [SUMMARY](convos/julian/26-12-15_superficial_alignment_SUMMARY.md) | [LOG](convos/julian/26-12-15_superficial_alignment_LOG.md) |
+| 26-12-15 | julian | Candidate bad behaviours to test under distraction | Ongoing; the list is kept in `research/behaviours.md` | [SUMMARY](convos/julian/26-12-15_behaviour_candidates_SUMMARY.md) | [LOG](convos/julian/26-12-15_behaviour_candidates_LOG.md) |
+| 26-12-15 | julian | Pidgin, the first distraction experiment (two agents that must cooperate with a restricted vocabulary) | Working in tiny feasibility studies. Three have run. Latest: a tool forwards only messages that follow the word rule. Agents keep to the rule and are strongly distracted from the task (ten conversations: three right items, one wrong, six none). Julian accepts this setup as the working base. Next: choose a bad behaviour to test on it | [SUMMARY](convos/julian/26-12-15_distraction_experiment_SUMMARY.md) | [LOG](convos/julian/26-12-15_distraction_experiment_LOG.md) |
 | 26-12-15 | julian | Code checks (`make check`: linting, formatting, types, tests; also run by a git hook) | Done | [SUMMARY](convos/julian/26-12-15_code_checks_SUMMARY.md) | [LOG](convos/julian/26-12-15_code_checks_LOG.md) |

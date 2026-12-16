@@ -1,6 +1,6 @@
 # SUMMARY: Is LLM alignment superficial? (literature review)
 
-**Last updated:** 26-12-15 (the six main sources of the second review are now in `papers/`)
+**Last updated:** 26-12-15 (reading status of two papers; link to the first experiment design)
 
 Julian asked for a literature review of the idea that current alignment training gives LLMs only superficial alignment. The first review tested whether the idea is true. Julian then clarified that proof was not the goal: he thinks labs align models so well that gaps are hard to find, and wanted sources that argue this. The second review collects them. Six main sources are stored in `papers/` and were read in full; most others were read as abstracts or in part. Nothing was reproduced.
 
@@ -21,8 +21,8 @@ The argument as read here [assumed; Julian to confirm]: labs cover visible behav
 
 ## Relevance to the distraction project
 
-- [assumed] Hypothesis: if alignment is a loosely held default, distraction should move a post-trained model towards its base model's behaviour. No direct test was found.
-- Apparent gap: existing work tests distraction against refusal, goal adherence and accuracy; none was found on benign distraction against misaligned propensity (self-preservation, sabotage, deception). The search was limited, so this does not support a novelty claim.
+- [assumed] Hypothesis: if alignment is a loosely held default, distraction should move a post-trained model towards its base model's behaviour. No test comparing with the base model was found.
+- Apparent gap: no work was found on benign distraction against misaligned *actions* (self-preservation, sabotage, deception), with a check that separates misalignment from confusion. For *stated* self-preservation a test exists (*Lost in the Noise*, arXiv 2601.07226), but its drops could be guessing. The search was limited, so this does not support a novelty claim.
 - [concluded] Proposed design: the same well-known scenario in four versions (original, paraphrased, distracted, both). If only the original looks clean, alignment covers the prompt and not the behaviour.
 - [concluded] Behaviours: combine one with a near-zero rate in standard tests (such as scheming), because a clean score is what needs testing, with one whose rate can move both ways (self-preservation bias, shutdown resistance), because a null result near zero says little.
 - [concluded] Main confounds: loss of capability under distraction, effects in both directions, and context length versus content.
@@ -41,9 +41,11 @@ The argument as read here [assumed; Julian to confirm]: labs cover visible behav
 - Julian to confirm that the project concerns distraction causing bad behaviour, not accuracy.
 - Julian to choose which of the six claims matters most.
 - Before claiming novelty: a fuller search on distraction and misaligned propensity.
-- Read in full before designing an experiment: "When Refusals Fail" (arXiv 2512.02445) and "The Assistant Axis" (arXiv 2601.10387).
+- Read the rest of "The Assistant Axis" (arXiv 2601.10387) before testing persona drift; so far only section 4 was read. The main text of "When Refusals Fail" (arXiv 2512.02445) has been read.
 
 ## Source files
 
 - LOG with all references: `convos/julian/26-12-15_superficial_alignment_LOG.md`, entries *literature review: is alignment superficial?* and *who argues that alignment looks good but may be shallow*
+- See also: `convos/julian/26-12-15_behaviour_candidates_SUMMARY.md` — the list of behaviours to test, and the source that corrected the research gap
 - See also: `convos/julian/26-12-15_project_setup_SUMMARY.md` — records the project's research question and its unconfirmed reading
+- See also: `convos/julian/26-12-15_distraction_experiment_SUMMARY.md` — the first experiment, in small studies; it tests overlooking a rule, not the loosely-held-persona hypothesis
