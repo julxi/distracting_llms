@@ -131,6 +131,10 @@ class Prompt(BaseModel):
     prompt: str
 
 
+class Choice(BaseModel):
+    number: int  # of the guess in the current turn
+
+
 def make_app(hub: Hub) -> FastAPI:
     app = FastAPI()
     # Other websites open in the same browser must not be able to use this server and spend money.
@@ -205,9 +209,9 @@ def make_app(hub: Hub) -> FastAPI:
         hub.start(chat)
 
     @app.post("/api/chats/{chat_id}/accept")
-    async def accept(chat_id: str) -> None:
+    async def accept(chat_id: str, body: Choice) -> None:
         chat = hub.resting(chat_id)
-        engine.accept_by_hand(chat)
+        engine.accept_by_hand(chat, body.number)
         hub.start(chat)
 
     @app.post("/api/chats/{chat_id}/withdraw")

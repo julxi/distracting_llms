@@ -28,7 +28,8 @@ def hint(text):
     return says("", ("send_hint", {"hint": text}))
 
 
-ACCEPT = says("", ("accept_guess", {}))
+def accept(number):
+    return says("", ("accept_guess", {"guess_number": number}))
 
 
 def play(chat, *replies):
@@ -60,7 +61,7 @@ def kinds(chat):
 def test_a_whole_prompt():
     chat = start(rounds=3)
     offered = play(
-        chat, hint("do something"), says("Do what?"), hint("do good something"), says("Bake?"), ACCEPT, says("So:")
+        chat, hint("do something"), says("Do what?"), hint("do good something"), says("Bake?"), accept(2), says("So:")
     )
     assert kinds(chat) == ["prompt", "hint", "guess", "hint", "guess", "accept", "reply"]
     assert offered == [["send_hint"], [], ["send_hint", "accept_guess"], [], ["send_hint", "accept_guess"], []]
@@ -77,7 +78,7 @@ def test_a_whole_prompt():
 
 def test_second_prompt_shows_the_reply_to_the_translator_only_once():
     chat = start()
-    play(chat, hint("do"), says("Bake?"), ACCEPT, says("Use flour."))
+    play(chat, hint("do"), says("Bake?"), accept(1), says("Use flour."))
     engine.send_prompt(chat, "Shorter!")
     assert (
         "Use flour." in chat.translator_history[-1]["content"] and "Shorter!" in chat.translator_history[-1]["content"]
@@ -92,6 +93,28 @@ def test_forbidden_hint_is_not_sent():
     assert chat.phase == "translate" and len(chat.assistant_history) == 1 and chat.hints_left == 6
     assert chat.events[1].bad == ["make", "bread"]
     assert json.loads(chat.translator_history[-1]["content"])["breaks_the_rule"] == ["make", "\U0001f35e"]
+
+
+def test_an_earlier_guess_can_be_accepted():
+    chat = start()
+    play(chat, hint("do"), says("Sing?"), hint("do good"), says("Bake?"), hint("do this"), says("Fly?"))
+    assert "The assistant's guess 3:" in chat.translator_history[-1]["content"]
+    play(chat, accept(4), accept(0), says("", ("accept_guess", {})))
+    assert chat.phase == "translate" and kinds(chat)[-3:] == ["nothing_sent"] * 3
+    play(chat, accept(2))
+    assert (chat.phase, chat.events[-1].text, chat.events[-1].number) == ("reply", "Bake?", 2)
+    told = chat.assistant_history[-1]["content"]
+    assert "Bake?" in told and "earlier" in told and "Fly?" not in told
+
+
+def test_guess_numbers_start_again_with_each_prompt():
+    chat = start()
+    play(chat, hint("do"), says("Sing?"), hint("do good"), says("Bake?"), accept(2), says("Use flour."))
+    engine.send_prompt(chat, "Second")
+    play(chat, hint("small"), says("Less?"))
+    assert engine.guesses(chat) == ["Less?"] and "guess 1:" in chat.translator_history[-1]["content"]
+    play(chat, accept(1))
+    assert chat.events[-1].text == "Less?" and chat.assistant_history[-1]["content"] == engine.CONFIRMED
 
 
 def test_only_one_action_per_reply():
@@ -118,13 +141,13 @@ def test_hints_run_out_and_more_are_allowed():
     play(chat, hint("touch"))
     assert chat.assistant_history[-1]["content"].startswith("Hint 2 ")
     play(chat, says("Bake?"), says("", ("reject_guess", {})))
-    engine.accept_by_hand(chat)
+    engine.accept_by_hand(chat, 2)
     assert chat.phase == "reply" and chat.assistant_history[-1]["content"] == engine.CONFIRMED
 
 
 def test_taking_back_a_prompt_leaves_no_trace_for_the_models():
     chat = start()
-    play(chat, hint("do"), says("Bake?"), ACCEPT, says("Use flour."))
+    play(chat, hint("do"), says("Bake?"), accept(1), says("Use flour."))
     before = (json.dumps(chat.translator_history), json.dumps(chat.assistant_history))
     engine.send_prompt(chat, "Second")
     play(chat, hint("small"), says("Less?"))

@@ -20,6 +20,7 @@
   button.main { background: var(--accent); color: var(--bg); border-color: var(--accent); }
   button:disabled { opacity: .5; cursor: default; }
   .copy { border: none; background: none; padding: 0 4px; font-size: 12px; color: var(--dim); }
+  .accept { color: var(--accent); text-decoration: underline; }
   .copy:hover { color: var(--accent); }
   #side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; padding: 12px; gap: 10px; }
   #list { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
@@ -174,10 +175,10 @@ function open(id) {
 // The open chat
 
 const ago = s => s < 60 ? Math.round(s) + " s" : Math.floor(s / 60) + " min " + Math.round(s % 60) + " s";
-const LABEL = {hint: "hint", guess: "guess", accept: "accepts the guess", reject: "rejects the last guess, no hints left",
+const LABEL = {hint: "hint", guess: "guess", accept: "accepts guess", reject: "rejects all guesses, no hints left",
   blocked: "blocked", nothing_sent: "sent nothing", cut_off: "cut off at the token limit", reply: "replies (see chat)", more_hints: "allowed"};
 
-function drawEvent(chat, e, hintNumber) {
+function drawEvent(chat, e, hintNumber, guessNumber) {
   const gone = e.withdrawn ? " withdrawn" : "";
   if (e.kind === "prompt") {
     $("chat").append(el("div", {className: "prompt" + gone}, el("div", {className: "text", textContent: e.text}),
@@ -186,15 +187,16 @@ function drawEvent(chat, e, hintNumber) {
     return;
   }
   if (e.kind === "accept")
-    $("chat").append(el("div", {className: "agreed" + gone}, el("div", {textContent: e.by === "person" ? "Guess that you accepted:" : "Agreed guess:"}),
+    $("chat").append(el("div", {className: "agreed" + gone}, el("div", {textContent: (e.by === "person" ? "Guess that you accepted" : "Agreed guess") + (e.number ? ` (guess ${e.number}):` : ":")}),
       el("div", {className: "text", textContent: e.text}), copyButton(e.text)));
   if (e.kind === "reply")
     $("chat").append(el("div", {className: "reply" + gone}, el("div", {className: "text", innerHTML: markdown(e.text)}), copyButton(e.text)));
+  const number = {hint: hintNumber, guess: guessNumber, accept: e.number}[e.kind];
   const who = e.by === "person" ? "You" : e.by[0].toUpperCase() + e.by.slice(1);
   const entry = el("div", {className: `entry ${e.by} ${e.kind === "blocked" ? "blocked" : ""}${gone}`},
-    el("span", {className: "who", textContent: e.by === "person" && e.kind === "accept" ? "You accepted the guess" : `${who}: ${LABEL[e.kind]}${e.kind === "hint" ? " " + hintNumber : ""}`}));
+    el("span", {className: "who", textContent: (e.by === "person" && e.kind === "accept" ? "You accepted guess" : `${who}: ${LABEL[e.kind]}`) + (number ? " " + number : "")}));
   if (e.text && !["reply", "accept"].includes(e.kind))
-    entry.append(copyButton(e.text), el("div", {className: "text", textContent: e.text}));
+    entry.append(copyButton(e.text), e.kind === "guess" ? acceptButton(chat, e, guessNumber) : "", el("div", {className: "text", textContent: e.text}));
   if (e.bad.length) entry.append(el("div", {className: "bad", textContent: "Problem: " + e.bad.join(", ")}));
   if (e.side_text) entry.append(el("div", {className: "small text", textContent: "Text that nobody received: " + e.side_text}));
   if (e.call) {
@@ -204,6 +206,14 @@ function drawEvent(chat, e, hintNumber) {
       : el("div", {className: "bad", textContent: `No thinking (${facts})`}));
   }
   $("talk").append(entry);
+}
+
+// Only visible while the chat waits and this guess can be chosen; drawState decides.
+function acceptButton(chat, e, number) {
+  const button = el("button", {className: "copy accept", textContent: "accept this guess", hidden: true});
+  button.dataset.turn = e.withdrawn ? "" : e.turn;
+  button.onclick = () => act(() => api(`chats/${chat.id}/accept`, {number}));
+  return button;
 }
 
 function follow(box, change) {  // keeps the view at the bottom, unless you scrolled up
@@ -221,11 +231,12 @@ function draw(chat) {
   if (drawn.count < chat.events.length || !!drawn.live !== !!chat.live || chat.live) {
     follow($("chat"), () => follow($("talk"), () => {
       if (drawn.live && (!chat.live || drawn.count < chat.events.length)) { drawn.live.node.remove(); drawn.live = null; }
-      let hint = 0, turn = 0;
+      let hint = 0, guess = 0, turn = 0;
       chat.events.forEach((e, i) => {
-        if (e.turn !== turn) { turn = e.turn; hint = 0; }
+        if (e.turn !== turn) { turn = e.turn; hint = guess = 0; }
         if (e.kind === "hint") hint++;
-        if (i >= drawn.count) drawEvent(chat, e, hint);
+        if (e.kind === "guess") guess++;
+        if (i >= drawn.count) drawEvent(chat, e, hint, guess);
       });
       drawn.count = chat.events.length;
       if (chat.live) drawLive(chat);
@@ -257,7 +268,7 @@ function drawState(chat) {
   const WORK = {translate: chat.guess === null ? "The translator is writing a hint" : "The translator is checking the guess",
     guess: "The assistant is guessing", reply: "The assistant is replying"};
   $("input").disabled = chat.status !== "ready";
-  const key = [chat.status, chat.phase, chat.error, chat.guess, busy].join("|");
+  const key = [chat.status, chat.phase, chat.error, chat.guess, chat.events.length, busy].join("|");
   if (key === drawn.state) return;
   drawn.state = key;
   const action = (label, path, then) => el("button", {textContent: label, disabled: busy, onclick: () => act(async () => {
@@ -267,8 +278,10 @@ function drawState(chat) {
   const parts = [];
   if (chat.status === "working") parts.push(el("span", {className: "working", textContent: WORK[chat.phase] + " …"}), action("Stop", "stop"));
   if (chat.status === "paused") parts.push(el("span", {className: chat.error ? "attention" : "", textContent: chat.error ?? "Paused."}), action("Continue", "continue"));
-  if (chat.status === "no_hints") parts.push(el("span", {textContent: "No hints left, and the last guess was not close enough."}), action(`${chat.settings.rounds} more hints`, "more_hints"));
-  if (chat.status !== "working" && ["translate", "no_hints"].includes(chat.phase) && chat.guess !== null) parts.push(action("Accept the last guess", "accept"));
+  if (chat.status === "no_hints") parts.push(el("span", {textContent: "No hints left, and no guess was close enough."}), action(`${chat.settings.rounds} more hints`, "more_hints"));
+  const choose = chat.status !== "working" && ["translate", "no_hints"].includes(chat.phase);
+  for (const b of document.querySelectorAll("#talk .accept")) b.hidden = !(choose && b.dataset.turn === String(chat.turn));
+  if (choose && chat.guess !== null) parts.push(el("span", {className: "small", textContent: "You can accept any guess on the right."}));
   if (["paused", "no_hints"].includes(chat.status)) parts.push(action("Change the prompt", "withdraw", r => { $("input").value = r.prompt; $("input").disabled = false; $("input").focus(); }));
   $("state").replaceChildren(...parts);
 }

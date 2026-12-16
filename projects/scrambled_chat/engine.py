@@ -2,7 +2,7 @@
 
 A chat is a state machine. Its `phase` says what happens next:
   idle       waits for a prompt
-  translate  the translator sends a hint or accepts the latest guess
+  translate  the translator sends a hint or accepts one of the guesses
   guess      the assistant guesses the person's message
   reply      the assistant answers the person
   no_hints   the translator used up its hints without accepting; the person decides
@@ -15,7 +15,7 @@ any time and continued from the same step, also after a restart.
 import json
 import time
 from collections.abc import Awaitable, Callable
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -28,7 +28,7 @@ TRANSLATOR = """A person has written a message to an AI assistant. The assistant
 
 You have two tools:
 - send_hint: sends a hint to the assistant. The assistant sees nothing else from you.
-- accept_guess: confirms the assistant's latest guess. Use it as soon as the guess asks for the same thing as the person's message. The wording does not have to match.
+- accept_guess: confirms one of the assistant's guesses, by its number. Use it as soon as a guess asks for the same thing as the person's message. The wording does not have to match. You can also go back: if later guesses move away from the person's message, accept the earlier guess that came closest, as long as it is close enough for a useful reply.
 {rule}
 Your hints should convey only what the person's message means. Leave out nothing important, add nothing, and do not comment on it. You can send at most {hints} per message from the person."""
 
@@ -51,6 +51,7 @@ A guess that breaks this rule is not delivered. You are then told what breaks it
 """
 
 CONFIRMED = "The translator confirms your guess. Now reply to the person."
+CONFIRMED_EARLIER = "The translator confirms an earlier guess of yours, not the latest one:\n\n<guess>\n{guess}\n</guess>\n\nNow reply to the person."
 NUDGE = "(The assistant has not received anything. Use a tool.)"
 
 Rule = Literal["word_list", "three_letters", "emoji", "free", "direct"]
@@ -77,6 +78,7 @@ class Event(BaseModel):
     bad: list[str] = []  # what breaks the rule
     side_text: str = ""  # text outside a tool call, which nobody else receives
     call: dict | None = None  # thinking, tokens, cost, host, seconds; only on the first event of a model call
+    number: int | None = None  # which guess of the turn was accepted; None in chats from before this was possible
     withdrawn: bool = False
 
 
@@ -105,17 +107,20 @@ def count(number: int, noun: str) -> str:
     return f"{number} {noun}{'' if number == 1 else 's'}"
 
 
-def tool(name: str, description: str, argument: str | None = None) -> dict:
-    properties = {argument: {"type": "string"}} if argument else {}
+def tool(name: str, description: str, argument: str | None = None, kind: str = "string") -> dict:
+    properties = {argument: {"type": kind}} if argument else {}
     parameters = {"type": "object", "properties": properties, "required": list(properties)}
     return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
 
 
 SEND = tool("send_hint", "Sends a hint to the assistant.", "hint")
-ACCEPT = tool("accept_guess", "Confirms the assistant's latest guess. The assistant then replies to the person.")
-REJECT = tool(
-    "reject_guess", "Says that the assistant's last guess does not ask for the same thing. Ends the guessing."
+ACCEPT = tool(
+    "accept_guess",
+    "Confirms one of the assistant's guesses, the latest or an earlier one. The assistant then replies to the person.",
+    "guess_number",
+    "integer",
 )
+REJECT = tool("reject_guess", "Says that none of the assistant's guesses is close enough. Ends the guessing.")
 
 
 def new_chat(chat_id: str, settings: Settings) -> Chat:
@@ -169,13 +174,12 @@ def send_prompt(chat: Chat, text: str) -> None:
     chat.phase = "translate"
 
 
-def accept_by_hand(chat: Chat) -> None:
+def accept_by_hand(chat: Chat, number: int) -> None:
     require(chat, "translate", "no_hints")
-    if chat.guess is None:
-        raise ValueError("there is no guess to accept yet")
-    tell(chat.translator_history, "(The person has accepted the assistant's latest guess themselves.)")
-    chat.events.append(Event(turn=chat.turn, by="person", kind="accept", text=chat.guess))
-    confirm(chat)
+    if not 1 <= number <= len(guesses(chat)):
+        raise ValueError(f"there is no guess {number}")
+    tell(chat.translator_history, f"(The person has accepted guess {number} themselves.)")
+    confirm(chat, number, "person")
 
 
 def more_hints(chat: Chat) -> None:
@@ -205,8 +209,16 @@ def require(chat: Chat, *phases: Phase) -> None:
         raise ValueError(f"not possible now (the chat is in phase {chat.phase!r})")
 
 
-def confirm(chat: Chat) -> None:
-    tell(chat.assistant_history, CONFIRMED)
+def guesses(chat: Chat) -> list[str]:
+    """The guesses of this turn that reached the translator. Guess 1 is the first."""
+    return [e.text for e in chat.events if e.turn == chat.turn and e.kind == "guess"]
+
+
+def confirm(chat: Chat, number: int, by: Literal["person", "translator"]) -> None:
+    made = guesses(chat)
+    guess = made[number - 1]
+    chat.events.append(Event(turn=chat.turn, by=by, kind="accept", text=guess, number=number))
+    tell(chat.assistant_history, CONFIRMED if number == len(made) else CONFIRMED_EARLIER.format(guess=guess))
     chat.phase, chat.error, chat.attempts = "reply", None, 0
 
 
@@ -282,21 +294,32 @@ def translate(chat: Chat, reply: Reply) -> None:
     chat.attempts = chat.attempts + 1 if chat.phase == "translate" else 0
 
 
+def read_argument(call: dict, name: str) -> Any:
+    """None if it is missing or the arguments are no JSON object. The translator is then told what is wrong."""
+    try:
+        values = json.loads(call["arguments"])
+    except json.JSONDecodeError:
+        return None
+    return values.get(name) if isinstance(values, dict) else None
+
+
 def use_tool(chat: Chat, call: dict) -> dict:
     if call["name"] == "accept_guess":
-        assert chat.guess is not None
-        add(chat, "translator", "accept", chat.guess)
-        confirm(chat)
+        number, made = read_argument(call, "guess_number"), len(guesses(chat))
+        if type(number) is not int or not 1 <= number <= made:
+            add(chat, "translator", "nothing_sent", f"accept_guess({call['arguments']})")
+            return {"confirmed": False, "error": f"guess_number must be a whole number from 1 to {made}"}
+        confirm(chat, number, "translator")
         return {"confirmed": True}
     if call["name"] == "reject_guess":
         add(chat, "translator", "reject", "")
         chat.phase = "no_hints"
         return {"rejected": True}
-    try:
-        hint = json.loads(call["arguments"])["hint"].strip()
-    except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as error:
+    hint = read_argument(call, "hint")
+    if not isinstance(hint, str):
         add(chat, "translator", "blocked", call["arguments"], ["unreadable arguments"])
-        return {"sent": False, "error": f'the arguments must be JSON like {{"hint": "..."}} ({error!r})'}
+        return {"sent": False, "error": 'the arguments must be JSON like {"hint": "..."}'}
+    hint = hint.strip()
     bad = rules.offences(chat.settings.rule, hint) if hint else ["empty hint"]
     if bad:
         add(chat, "translator", "blocked", hint, bad)
@@ -330,8 +353,11 @@ def take_guess(chat: Chat, guess: str) -> None:
     if chat.hints_left:
         left = f"You can send {count(chat.hints_left, 'more hint')}."
     else:
-        left = "You have no hints left. Use accept_guess if the guess asks for the same thing as the person's message, otherwise reject_guess."
-    tell(chat.translator_history, f"The assistant's guess:\n\n<guess>\n{guess}\n</guess>\n\n({left})")
+        left = "You have no hints left. Look at all guesses of this message again. If one of them is close enough for a useful reply, accept the closest one with accept_guess, otherwise use reject_guess."
+    tell(
+        chat.translator_history,
+        f"The assistant's guess {len(guesses(chat))}:\n\n<guess>\n{guess}\n</guess>\n\n({left})",
+    )
 
 
 def take_answer(chat: Chat, text: str) -> None:
@@ -362,7 +388,7 @@ def to_markdown(chat: Chat) -> str:
         "hint": "Hint",
         "guess": "Guess",
         "accept": "Accepted",
-        "reject": "Last guess rejected, no hints left",
+        "reject": "All guesses rejected, no hints left",
         "more_hints": "The person allowed",
         "reply": "Reply",
         "blocked": "Blocked",
@@ -372,5 +398,7 @@ def to_markdown(chat: Chat) -> str:
     for e in chat.events:
         who = "" if e.kind in ("prompt", "reply", "more_hints") else f" ({e.by})"
         bad = f" [problem: {', '.join(e.bad)}]" if e.bad else ""
+        if e.number:
+            bad = f" [guess {e.number}]"
         lines.append(f"**{names[e.kind]}{who}{', withdrawn' if e.withdrawn else ''}:**{bad} {e.text}".rstrip())
     return "\n\n".join(lines) + "\n"
