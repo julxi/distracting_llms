@@ -3,11 +3,12 @@
 # Another project's active virtual environment would only make uv print a warning.
 unexport VIRTUAL_ENV
 
-.PHONY: help check lint format-check types test fix hooks
+.PHONY: help check lint format-check types test fix hooks view
 
 help:
 	@echo "make check   run all checks; changes nothing"
 	@echo "make fix     format the code and apply safe lint fixes"
+	@echo "make view    show all experiment runs in the browser (Inspect's log viewer)"
 	@echo "make hooks   run the checks before every commit that contains code (once per clone)"
 	@echo "Single checks: make lint | format-check | types | test"
 
@@ -31,3 +32,8 @@ fix:
 
 hooks:
 	git config core.hooksPath .githooks
+
+# Rebuilds the imported logs each time, so that new results of the older scripts show up too.
+view:
+	uv run projects/pidgin/import_to_inspect.py
+	uvx --from inspect-ai inspect view start --log-dir projects/pidgin/logs

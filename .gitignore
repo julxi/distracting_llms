@@ -8,6 +8,9 @@ convos/*/private
 # Working files of the error-injection review procedure (docs/procedures/code_review.md)
 scratch/
 
+# Copies of projects/pidgin/results/ for Inspect's viewer, rebuilt by `make view`
+projects/pidgin/logs/imported/
+
 # Secrets
 .env
 
