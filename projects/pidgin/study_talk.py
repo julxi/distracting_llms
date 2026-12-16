@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
 """Study-Talk: can two copies of a model still understand each other under a word rule?
 
 The requester knows what a patient needs, the supplier has the shelf. They chat in free text, but their messages must

@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["beautifulsoup4", "lxml"]
-# ///
 """Import a blog post from Substack or LessWrong as Markdown.
 
 Usage:  uv run papers/post_to_markdown.py https://blog.redwoodresearch.org/p/current-ais-seem-pretty-misaligned greenblatt_2026_current_ais_misaligned
@@ -72,7 +68,7 @@ def metadata(soup, url):
             "title": squash(soup.select_one(".post h1").get_text()).strip(),
             "subtitle": "",
             "authors": ", ".join(a.get_text(strip=True) for a in meta.select(".author")),
-            "published": datetime.datetime.fromtimestamp(milliseconds / 1000, datetime.timezone.utc).date().isoformat(),
+            "published": datetime.datetime.fromtimestamp(milliseconds / 1000, datetime.UTC).date().isoformat(),
         }
     entries = [json.loads(s.string) for s in soup.select('script[type="application/ld+json"]')]
     articles = [entry for entry in entries if "datePublished" in entry]

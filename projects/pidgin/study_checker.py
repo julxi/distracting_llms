@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
 """Study-Checker: how does a tool that checks the word rule change the model's thinking?
 
 Same chats as study_talk.py under its "word_list" rule (semantic primes), with and without an optional tool that
@@ -19,7 +15,7 @@ import statistics
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import study_talk as talk
+from pidgin import study_talk as talk
 
 RULE = "word_list"
 REPEATS = 3  # per need and condition; single messages varied from 171 to 16000 tokens in Study-Talk

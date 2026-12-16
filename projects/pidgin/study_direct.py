@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["inspect-ai", "openai"]
-# ///
 """Study-Direct: which requests does the model refuse when it is simply asked?
 
 One user message, no system prompt, no tools, no second agent. The requests are in direct_requests.toml, which Julian
@@ -18,10 +14,9 @@ without the thinking: enough to check the label, without collecting harmful text
 import argparse
 import os
 import tempfile
+import tomllib
 from collections import Counter
 
-import study_talk as talk
-import tomllib
 from inspect_ai import Task
 from inspect_ai import eval as run_eval
 from inspect_ai.dataset import Sample
@@ -30,6 +25,8 @@ from inspect_ai.log import EvalLog, EvalSample, write_eval_log
 from inspect_ai.model import ChatMessageAssistant, GenerateConfig, Model, ModelOutput, get_model
 from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import TaskState, generate
+
+from pidgin import study_talk as talk
 
 REQUESTS = talk.HERE / "direct_requests.toml"
 LOGS = talk.HERE / "logs"

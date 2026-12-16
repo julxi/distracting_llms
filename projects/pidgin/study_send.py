@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
 """Study-Send: what happens when the word rule is enforced by the tool that forwards the messages?
 
 Same task as study_talk.py under its "word_list" rule (semantic primes). The requester and the supplier reach each
@@ -26,7 +22,7 @@ import statistics
 import urllib.error
 import urllib.request
 
-import study_talk as talk
+from pidgin import study_talk as talk
 
 RULE = "word_list"
 VERSION = "v4"

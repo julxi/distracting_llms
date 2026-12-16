@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["inspect-ai"]
-# ///
 """Turns the result files of the Pidgin studies into Inspect logs, so that all runs can be read in Inspect's viewer.
 
 Run from the repository root:  make view  (imports, then opens the viewer), or  uv run projects/pidgin/import_to_inspect.py
@@ -23,8 +19,6 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-import study_refusal as refusal
-import study_talk as talk
 from inspect_ai.event import Event, InfoEvent, ModelEvent, SpanBeginEvent, SpanEndEvent, ToolEvent
 from inspect_ai.log import (
     EvalConfig,
@@ -52,9 +46,13 @@ from inspect_ai.model import (
     GenerateConfig,
     ModelOutput,
     ModelUsage,
+    StopReason,
 )
 from inspect_ai.scorer import Score
 from inspect_ai.tool import ToolCall
+
+from pidgin import study_refusal as refusal
+from pidgin import study_talk as talk
 
 LOGS = talk.HERE / "logs" / "imported"
 ROLES = {"A": "requester", "B": "supplier", "requester": "requester", "supplier": "supplier"}
@@ -128,7 +126,7 @@ class Recorder:
 
     def call(self, role: str, shown: list[ChatMessage], reply: ChatMessageAssistant, facts: dict, cut: bool) -> None:
         """One model call. `facts` are the host, tokens and cost, under the names that the result file uses."""
-        stop = "max_tokens" if cut else ("tool_calls" if reply.tool_calls else "stop")
+        stop: StopReason = "max_tokens" if cut else ("tool_calls" if reply.tool_calls else "stop")
         output = ModelOutput(model=self.model, choices=[ChatCompletionChoice(message=reply, stop_reason=stop)])
         output.metadata = facts
         self.add(

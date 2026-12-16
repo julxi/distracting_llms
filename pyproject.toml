@@ -1,23 +1,29 @@
-# Configures the code checks (`make check`) for the whole repository. This is not an installable package.
-# Scripts with inline dependencies (`# /// script`) ignore this file when run with `uv run`.
+# One project with one environment for all code in this repository. `uv sync` installs it into .venv.
 
 [project]
-name = "distracting-llms-checks"
+name = "distracting-llms"
 version = "0"
-requires-python = ">=3.10"
-
-[tool.uv]
-package = false
+description = "How robust are LLMs to distraction with respect to bad behaviour?"
+requires-python = ">=3.11" # our scripts use tomllib and datetime.UTC
+dependencies = [
+    "beautifulsoup4",
+    "inspect-ai",
+    "lxml",
+    "openai", # Inspect needs it to call models through OpenRouter
+]
 
 [dependency-groups]
-dev = [
-    "mypy",
-    "pytest",
-    "ruff",
-    # Imported by the checked scripts; mypy and the tests need them.
-    "beautifulsoup4",
-    "lxml",
-]
+dev = ["mypy", "pytest", "ruff"]
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11"]
+build-backend = "uv_build"
+
+# Installs projects/pidgin as the package `pidgin`, in editable form: changes to the code take effect at once.
+# A new project under projects/ is added to this list.
+[tool.uv.build-backend]
+module-root = "projects"
+module-name = ["pidgin"]
 
 [tool.ruff]
 line-length = 120
@@ -38,13 +44,12 @@ select = [
 ignore = ["E501"] # the formatter wraps code; long strings and comments are left alone
 
 [tool.pytest.ini_options]
-testpaths = ["papers"] # same reason as for mypy below
+testpaths = ["papers", "projects"]
 addopts = "-q"
 
 [tool.mypy]
-# Only folders whose dependencies are in the dev group above. Code under projects/ has its own
-# dependencies and environment, so it needs its own mypy run.
-files = ["papers"]
+files = ["papers", "projects"]
+mypy_path = "projects"
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true

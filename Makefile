@@ -35,5 +35,5 @@ hooks:
 
 # Rebuilds the imported logs each time, so that new results of the older scripts show up too.
 view:
-	uv run projects/pidgin/import_to_inspect.py
-	uvx --from inspect-ai inspect view start --log-dir projects/pidgin/logs
+	uv run --locked projects/pidgin/import_to_inspect.py
+	uv run --locked inspect view start --log-dir projects/pidgin/logs

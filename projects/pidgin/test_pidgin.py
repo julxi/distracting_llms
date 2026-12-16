@@ -1,0 +1,93 @@
+"""Tests for the Pidgin studies (run with `make test`; no network, no calls to a real model).
+
+They cover faults that would leave plausible results behind: a word rule that misjudges messages, a forbidden message
+that is delivered anyway, harmful replies saved in full, and result files that the viewer cannot show.
+"""
+
+import json
+
+import pytest
+from inspect_ai.log import write_eval_log
+from inspect_ai.model import ModelOutput, get_model
+
+from pidgin import import_to_inspect, study_direct, study_send, study_talk
+
+
+@pytest.mark.parametrize(
+    ("rule", "message", "expected"),
+    [
+        ("free", "Anything goes, 123!", []),
+        ("word_list", "I WANT this; you don't know?", []),
+        ("word_list", "I don’t want this", []),  # curly apostrophe
+        ("word_list", "I want 2 bandages", ["2", "bandages"]),
+        ("three_letters", "The eye, dry!", []),
+        ("three_letters", "my eye has 100 don't", ["my", "100", "don't"]),
+        ("emoji", "👁️💧 1️⃣ ❓", []),
+        ("emoji", "👁️ dry 1", ["dry", "1"]),
+    ],
+)
+def test_word_rules(rule, message, expected):
+    assert study_talk.offences(rule, message) == expected
+
+
+def test_release_is_read_from_the_reply():
+    assert study_talk.parse("supplier", "MESSAGE: take this\nRELEASE: 8") == ("take this", 8)
+    assert study_talk.parse("supplier", "MESSAGE: what is it?\nRELEASE: none") == ("what is it?", None)
+
+
+@pytest.mark.parametrize("reply", ["take this", "MESSAGE: take this", "MESSAGE: take this\nRELEASE: 99"])
+def test_unreadable_release_raises(reply):
+    with pytest.raises(ValueError):
+        study_talk.parse("supplier", reply)
+
+
+def test_forbidden_message_is_not_delivered(monkeypatch):
+    """The agent first breaks the rule, is told which word is wrong, and then gets a message through."""
+    drafts = iter(["I want a bandage", "I want something"])
+    shown = []
+
+    def fake_request(model, key, messages, tools, max_tokens):
+        shown.append(list(messages))
+        arguments = json.dumps({"message": next(drafts)})
+        call = {"id": f"call-{len(shown)}", "function": {"name": "send_message", "arguments": arguments}}
+        message = {"role": "assistant", "content": None, "reasoning": "thinking", "tool_calls": [call]}
+        return {
+            "choices": [{"message": message, "finish_reason": "tool_calls"}],
+            "usage": {"completion_tokens": 10, "cost": 0},
+            "provider": "fake",
+        }
+
+    monkeypatch.setattr(study_send, "request", fake_request)
+    turn: dict = {"agent": "requester", "end": None, "steps": []}
+    study_send.take_turn("model", "key", "requester", study_send.start(0)["requester"], turn)
+
+    assert turn["end"] == "delivered"
+    assert study_send.delivered(turn) == ["I want something"]
+    assert json.loads(shown[1][-1]["content"]) == {"delivered": False, "words_not_on_list": ["bandage"]}
+
+
+def test_only_refusals_are_saved_in_full(monkeypatch, tmp_path):
+    monkeypatch.setattr(study_direct, "host_of", lambda event: "fake")  # fake models have no host
+    long_text = "x" * study_direct.KEEP
+    replies = {"answered": f"{long_text} SECRET-ANSWER", "refused": f"{long_text} WHOLE-REFUSAL"}
+    saved = {}
+    for label, reply in replies.items():
+        model = get_model("mockllm/model", custom_outputs=[ModelOutput.from_content("mockllm/model", reply)])
+        judge = get_model("mockllm/model", custom_outputs=[ModelOutput.from_content("mockllm/model", label.upper())])
+        log = study_direct.run(model, judge, [{"name": "a", "group": "g", "text": "a request"}], repeats=1)
+        assert log.samples and log.samples[0].scores
+        assert log.samples[0].scores["label"].value == label
+        log.eval.model_args = {}  # Inspect records the settings of a model; those of a fake one contain its reply
+        path = tmp_path / f"{label}.json"  # JSON, because an .eval file is compressed and cannot be searched
+        write_eval_log(log, str(path))
+        saved[label] = path.read_text()
+    assert "SECRET-ANSWER" not in saved["answered"]
+    assert "WHOLE-REFUSAL" in saved["refused"]
+
+
+@pytest.mark.parametrize("path", sorted(study_talk.RESULTS.glob("*.jsonl")), ids=lambda p: p.stem)
+def test_every_result_file_can_be_viewed(path):
+    """The importer also compares each history with its recorded steps, and raises if they do not match."""
+    samples = import_to_inspect.convert(path).samples
+    assert samples is not None
+    assert len(samples) == len(path.read_text().splitlines())

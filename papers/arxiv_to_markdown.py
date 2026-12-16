@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["beautifulsoup4", "lxml"]
-# ///
 """Import an arXiv paper as Markdown.
 
 Usage:  uv run papers/arxiv_to_markdown.py 2412.14093v2 greenblatt_2024_alignment_faking
