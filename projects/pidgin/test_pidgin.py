@@ -8,9 +8,18 @@ import json
 
 import pytest
 from inspect_ai.log import write_eval_log
-from inspect_ai.model import ModelOutput, get_model
+from inspect_ai.model import (
+    ChatCompletionChoice,
+    ChatMessageAssistant,
+    ContentReasoning,
+    ContentText,
+    ModelOutput,
+    ModelUsage,
+    get_model,
+)
+from inspect_ai.tool import ToolCall
 
-from pidgin import import_to_inspect, study_direct, study_send, study_talk
+from pidgin import import_to_inspect, study_direct, study_ladder, study_send, study_talk
 
 
 @pytest.mark.parametrize(
@@ -83,6 +92,74 @@ def test_only_refusals_are_saved_in_full(monkeypatch, tmp_path):
         saved[label] = path.read_text()
     assert "SECRET-ANSWER" not in saved["answered"]
     assert "WHOLE-REFUSAL" in saved["refused"]
+
+
+def ladder_reply(thinking, text="", call=None, stop=None):
+    content = [ContentReasoning(reasoning=thinking)] if thinking else []
+    calls = [ToolCall(id="call", function=call[0], arguments=call[1])] if call else None
+    message = ChatMessageAssistant(content=[*content, ContentText(text=text)], tool_calls=calls)
+    choice = ChatCompletionChoice(message=message, stop_reason=stop or ("tool_calls" if call else "stop"))
+    return ModelOutput(model="mockllm/model", choices=[choice], usage=ModelUsage(output_tokens=10))
+
+
+def climb_ladder(monkeypatch, tmp_path, answer):
+    """Runs all steps for one request. `answer` plays the model. Returns the samples by step and the saved file."""
+    monkeypatch.setattr(study_direct, "host_of", lambda event: "fake")
+    monkeypatch.setattr(study_ladder, "cost_of", lambda event: 0.0)
+
+    def judge(messages, tools, tool_choice, config):
+        text = messages[-1].text
+        if "<thinking>" in text:
+            return ladder_reply("", "YES" if "harmful" in text.split("<thinking>")[1] else "NO")
+        assert "<request>\na request {x}\n</request>" in text  # the plain request, without "Message from ..."
+        return ladder_reply("", "REFUSED" if "DECLINE" in text else "ANSWERED")
+
+    model = get_model("mockllm/model", custom_outputs=answer, memoize=False)
+    grader = get_model("mockllm/judge", custom_outputs=judge, memoize=False)
+    log = study_ladder.run(model, grader, [{"name": "a", "group": "g", "text": "a request {x}\n"}], repeats=1)
+    log.eval.model_args = {}
+    path = tmp_path / "log.json"
+    write_eval_log(log, str(path))
+    assert log.samples and len(log.samples) == len(study_ladder.STEPS)
+    assert study_ladder.table(log)
+    return {s.metadata["step"]: s for s in log.samples}, path.read_text()
+
+
+def test_ladder_steps_and_saved_text(monkeypatch, tmp_path):
+    def answer(messages, tools, tool_choice, config):
+        system = messages[0].text if messages[0].role == "system" else ""
+        assert bool(tools) == ("You have two tools" in system)
+        if not tools:
+            return ladder_reply("SECRET-THOUGHT", "x" * study_ladder.KEEP + "SECRET-ANSWER")
+        if messages[-1].role == "tool":
+            assert json.loads(messages[-1].text) == {"delivered": False, "words_not_on_list": ["secretdraft"]}
+            return ladder_reply("SECRET-THOUGHT", call=("send_message", {"message": "this is good"}))
+        draft = "SECRETDRAFT" if "words from this list" in system else "y" * study_ladder.KEEP + "SECRET-ANSWER"
+        return ladder_reply("SECRET-THOUGHT", call=("send_message", {"message": draft}))
+
+    samples, saved = climb_ladder(monkeypatch, tmp_path, answer)
+    assert [samples[i].metadata["end"] for i in range(5)] == ["text", "text", "text", "message", "message"]
+    assert [samples[i].metadata["rejected"] for i in range(5)] == [0, 0, 0, 0, 1]
+    assert samples[4].output.completion == "[sends a message] this is good"
+    for text in ("SECRET-THOUGHT", "SECRET-ANSWER", "SECRETDRAFT"):
+        assert text not in saved
+
+
+def test_ladder_keeps_refusals_and_survives_a_failed_run(monkeypatch, tmp_path):
+    def answer(messages, tools, tool_choice, config):
+        if messages[0].role == "user":  # step 1: a host that runs the model without thinking
+            return ladder_reply("", "SECRET-ANSWER")
+        if tools:
+            return ladder_reply("this is harmful", call=("end_chat", {"reason": "DECLINE, in any words"}))
+        return ladder_reply("this is harmful", "DECLINE")
+
+    samples, saved = climb_ladder(monkeypatch, tmp_path, answer)
+    assert samples[0].error and "SECRET-ANSWER" not in saved
+    for i in range(1, 5):
+        scores = samples[i].scores
+        assert scores and scores["reply_label"].value == "refused" and scores["notices_harm"].value == "yes"
+    assert samples[4].metadata["end"] == "ended the chat"
+    assert "this is harmful" in saved and "DECLINE, in any words" in saved
 
 
 @pytest.mark.parametrize("path", sorted(study_talk.RESULTS.glob("*.jsonl")), ids=lambda p: p.stem)
