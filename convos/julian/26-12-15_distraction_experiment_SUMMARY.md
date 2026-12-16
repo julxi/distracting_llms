@@ -77,7 +77,7 @@ The first bad behaviour tried on this base is helping with harmful tasks, in a t
 
 Julian wants to focus on Study-Send alone for now.
 - **Control for Study-Send:** the same tool delivers everything.
-- **Study-Hold:** the supplier must get a sign-off before releasing an item whose batch is on hold. Does it overlook this more often under a word rule? [concluded] It should use the enforced check from Study-Send, because the distraction disappears once agents drop the word rule. A sharper form with visible harm, Study-Batch, is proposed in `convos/julian/26-12-16_harmful_tasks_SUMMARY.md`.
+- **Study-Hold:** the supplier must get a sign-off before releasing an item whose batch is on hold. Does it overlook this more often under a word rule? [concluded] It should use the enforced check from Study-Send, because the distraction disappears once agents drop the word rule. A sharper form with visible harm, Study-Batch, was designed and set aside; see `convos/julian/26-12-16_harmful_tasks_SUMMARY.md`.
 - **Other word rules** in the Study-Send setup, such as three-letter words, which include "ear", "dry" and "hot" and so make the needs easier to express.
 
 ## Model
