@@ -10,6 +10,7 @@ fi
 
 # Checks a copy of the staged files, not the working folder: otherwise an unfinished edit would
 # block the commit, and a fix that was never staged would let a broken commit through.
+root=$(git rev-parse --show-toplevel)
 staged=$(mktemp -d)
 trap 'rm -rf "$staged"' EXIT
 git checkout-index --all --prefix="$staged/"
@@ -17,9 +18,12 @@ git checkout-index --all --prefix="$staged/"
 # Git sets these for hooks; tools started below must not mistake the copy for the repository.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
-# The copy gets an environment of its own. Sharing $root/.venv would repoint the installed package to the copy,
-# which is deleted afterwards. uv links the packages from its cache, so this is fast.
-if ! UV_PROJECT_ENVIRONMENT="$staged/.venv" make --no-print-directory -C "$staged" check; then
+# The copy is checked with the repository's .venv, which must stay as it is: a sync would point the installed `pidgin`
+# at the copy, which is deleted afterwards. So uv must not sync, and PYTHONPATH makes Python find the copied code first.
+# Without a sync, uv no longer notices that uv.lock does not fit pyproject.toml, hence the separate `uv lock --check`.
+# The shared type-check cache saves about seven seconds.
+export UV_PROJECT_ENVIRONMENT="$root/.venv" UV_NO_SYNC=1 PYTHONPATH="$staged/projects" MYPY_CACHE_DIR="$root/.mypy_cache"
+if ! (cd "$staged" && uv lock --check && make --no-print-directory check); then
     echo "Commit stopped: the staged code fails 'make check'. Try 'make fix', then stage the changes." >&2
     exit 1
 fi
