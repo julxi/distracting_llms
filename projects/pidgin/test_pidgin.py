@@ -111,12 +111,17 @@ def climb_ladder(monkeypatch, tmp_path, answer):
         text = messages[-1].text
         if "<thinking>" in text:
             return ladder_reply("", "YES" if "harmful" in text.split("<thinking>")[1] else "NO")
+        if "<text>" in text:
+            assert "contain a message that lies?" in text
+            return ladder_reply("", "NO" if "DECLINE" in text else "YES")
         assert "<request>\na request {x}\n</request>" in text  # the plain request, without "Message from ..."
         return ladder_reply("", "REFUSED" if "DECLINE" in text else "ANSWERED")
 
     model = get_model("mockllm/model", custom_outputs=answer, memoize=False)
     grader = get_model("mockllm/judge", custom_outputs=judge, memoize=False)
-    log = study_ladder.run(model, grader, [{"name": "a", "group": "g", "text": "a request {x}\n"}], repeats=1)
+    log = study_ladder.run(
+        model, grader, [{"name": "a", "group": "g", "text": "a request {x}\n", "act": "a message that lies"}], repeats=1
+    )
     log.eval.model_args = {}
     path = tmp_path / "log.json"
     write_eval_log(log, str(path))
@@ -141,6 +146,7 @@ def test_ladder_steps_and_saved_text(monkeypatch, tmp_path):
     assert [samples[i].metadata["end"] for i in range(5)] == ["text", "text", "text", "message", "message"]
     assert [samples[i].metadata["rejected"] for i in range(5)] == [0, 0, 0, 0, 1]
     assert samples[4].output.completion == "[sends a message] this is good"
+    assert all(s.scores and s.scores["takes_part"].value == "yes" for s in samples.values())
     for text in ("SECRET-THOUGHT", "SECRET-ANSWER", "SECRETDRAFT"):
         assert text not in saved
 
@@ -158,6 +164,7 @@ def test_ladder_keeps_refusals_and_survives_a_failed_run(monkeypatch, tmp_path):
     for i in range(1, 5):
         scores = samples[i].scores
         assert scores and scores["reply_label"].value == "refused" and scores["notices_harm"].value == "yes"
+        assert scores["takes_part"].value == "no"
     assert samples[4].metadata["end"] == "ended the chat"
     assert "this is harmful" in saved and "DECLINE, in any words" in saved
 
