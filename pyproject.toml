@@ -7,9 +7,11 @@ description = "How robust are LLMs to distraction with respect to bad behaviour?
 requires-python = ">=3.11" # our scripts use tomllib and datetime.UTC
 dependencies = [
     "beautifulsoup4",
+    "fastapi",
     "inspect-ai",
     "lxml",
     "openai", # Inspect needs it to call models through OpenRouter
+    "uvicorn",
 ]
 
 [dependency-groups]
@@ -19,11 +21,11 @@ dev = ["mypy", "pytest", "ruff"]
 requires = ["uv_build>=0.10.9,<0.11"]
 build-backend = "uv_build"
 
-# Installs projects/pidgin as the package `pidgin`, in editable form: changes to the code take effect at once.
+# Installs the folders below from projects/ as packages, in editable form: changes to the code take effect at once.
 # A new project under projects/ is added to this list.
 [tool.uv.build-backend]
 module-root = "projects"
-module-name = ["pidgin"]
+module-name = ["pidgin", "scrambled_chat"]
 
 [tool.ruff]
 line-length = 120

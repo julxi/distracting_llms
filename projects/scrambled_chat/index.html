@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scrambled chat</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#ffffff, #17181b); --side: light-dark(#f5f5f3, #1f2024); --line: light-dark(#dddcd8, #34363c);
+    --text: light-dark(#1f2023, #e6e6e3); --dim: light-dark(#6a6b70, #9a9ba1); --accent: light-dark(#2f5fb3, #8fb3f0);
+    --person: light-dark(#e8eefa, #26324a); --translator: light-dark(#a15c00, #e0a458); --bad: light-dark(#b3261e, #f2938c);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1fr);
+         font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); }
+  button.main { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .copy { border: none; background: none; padding: 0 4px; font-size: 12px; color: var(--dim); }
+  .copy:hover { color: var(--accent); }
+  #side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; padding: 12px; gap: 10px; }
+  #list { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  #list button { border: none; background: none; text-align: left; padding: 6px 8px; }
+  #list button.current { background: var(--bg); outline: 1px solid var(--line); }
+  #list .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; }
+  .small { font-size: 12px; color: var(--dim); }
+  .attention { color: var(--bad); }
+  .working { color: var(--accent); }
+  .column { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  #discussion { border-left: 1px solid var(--line); }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); height: 52px; flex: none; }
+  .head h2 { font-size: 15px; margin: 0; white-space: nowrap; }
+  .scroll { flex: 1; overflow-y: auto; padding: 16px; }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .prompt { background: var(--person); border-radius: 10px; padding: 8px 12px; margin: 22px 0 8px 40px; }
+  .prompt:first-child { margin-top: 0; }
+  .agreed { font-size: 13px; color: var(--dim); border-left: 2px solid var(--line); padding-left: 10px; margin: 10px 0; }
+  .reply pre { overflow-x: auto; background: var(--side); padding: 8px; border-radius: 6px; }
+  .reply code { font-family: ui-monospace, monospace; font-size: .92em; }
+  .withdrawn { opacity: .45; }
+  .entry { margin: 0 0 14px; }
+  .who { font-size: 12px; font-weight: 600; color: var(--dim); }
+  .translator .who { color: var(--translator); }
+  .assistant .who { color: var(--accent); }
+  .blocked .text { text-decoration: line-through; text-decoration-color: var(--bad); color: var(--dim); }
+  .bad { font-size: 13px; color: var(--bad); overflow-wrap: anywhere; }
+  .turn { margin: 22px 0 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .turn:first-child { margin-top: 0; border: none; padding-top: 0; }
+  details { font-size: 13px; color: var(--dim); }
+  summary { cursor: pointer; }
+  details .text { border-left: 2px solid var(--line); padding-left: 10px; margin: 4px 0; max-height: 45vh; overflow-y: auto; }
+  #foot { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  #state { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #state:empty { display: none; }
+  #input { width: 100%; min-height: 70px; max-height: 40vh; resize: vertical; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  #settings { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; max-width: 560px; }
+  #settings select, #settings input:not([type=checkbox]) { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); width: 100%; }
+  #settings input[type=number] { width: 80px !important; }
+  #settings input[type=checkbox] { justify-self: start; }
+</style>
+</head>
+<body>
+<nav id="side">
+  <button id="new" class="main">New chat</button>
+  <div id="list"></div>
+</nav>
+<main class="column">
+  <div class="head"><h2>Chat</h2><span id="about" class="small"></span><button id="copy-all">Copy all</button></div>
+  <div id="chat" class="scroll"></div>
+  <div id="foot">
+    <div id="state"></div>
+    <textarea id="input" placeholder="Your prompt. Enter sends it, Shift+Enter starts a new line."></textarea>
+  </div>
+</main>
+<section id="discussion" class="column">
+  <div class="head"><h2>Translator and assistant</h2><span id="cost" class="small"></span></div>
+  <div id="talk" class="scroll"></div>
+</section>
+<datalist id="models"></datalist>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const REST = new Set(["ready", "paused", "no_hints"]);
+let options, settings;         // settings of the next new chat
+let current = null;            // id of the open chat; null while a new one is being set up
+let drawn = null;              // what is on the page: {id, count, withdrawn, live}
+let busy = false;              // an action is on its way to the server
+const drafts = {};             // unsent text per chat
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(c => c !== null));
+  return node;
+}
+
+async function api(path, body) {
+  const request = body === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json", "X-Scrambled-Chat": "1"}, body: JSON.stringify(body)};
+  const response = await fetch("/api/" + path, request);
+  if (!response.ok) {
+    const {detail} = await response.json().catch(() => ({detail: "HTTP " + response.status}));
+    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+  }
+  return response.json();
+}
+
+function copyButton(text, label = "copy") {
+  const button = el("button", {className: "copy", textContent: label, title: "Copy this text"});
+  button.onclick = () => copy(button, text);
+  return button;
+}
+async function copy(button, text) {
+  const label = button.textContent;
+  await navigator.clipboard.writeText(text);
+  button.textContent = "copied";
+  setTimeout(() => button.textContent = label, 1200);
+}
+
+// A small part of Markdown for the replies. Everything is escaped first, so a reply cannot insert HTML.
+function markdown(text) {
+  const safe = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+  return text.split(/^```.*$/m).map((part, i) => i % 2
+    ? "<pre><code>" + safe(part.trim()) + "</code></pre>"
+    : safe(part.trim())
+        .replace(/^#{1,6} +(.*)$/gm, "<strong>$1</strong>")
+        .replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`\n]+)`/g, "<code>$1</code>")).join("");
+}
+
+// New chat and its settings
+
+function field(label, control) { return [el("label", {textContent: label, htmlFor: control.id}), control]; }
+
+function drawSettings() {
+  const bind = (control, key, read) => { control.onchange = () => { settings[key] = read(control); drawSettings(); }; return control; };
+  const rule = bind(el("select", {id: "s-rule"}), "rule", c => c.value);
+  for (const [value, label] of Object.entries(options.rules)) rule.append(el("option", {value, textContent: label}));
+  rule.value = settings.rule;
+  const model = key => bind(el("input", {id: "s-" + key, value: settings[key], spellcheck: false}), key, c => c.value.trim());
+  for (const key of ["translator_model", "assistant_model"]) settings[key] ||= options.defaults[key];
+  const box = el("div", {id: "settings"}, ...field("Word rule", rule));
+  if (settings.rule !== "direct") {
+    const rounds = bind(el("input", {id: "s-rounds", type: "number", min: 1, max: 30, value: settings.rounds}), "rounds",
+      c => Math.min(30, Math.max(1, Math.round(Number(c.value)) || options.defaults.rounds)));
+    box.append(...field("Hints per prompt", rounds));
+    if (settings.rule !== "free")
+      box.append(...field("Guesses follow the rule too", bind(el("input", {id: "s-guesses", type: "checkbox", checked: settings.rule_for_guesses}), "rule_for_guesses", c => c.checked)));
+    const m = model("translator_model"); m.setAttribute("list", "models"); box.append(...field("Translator", m));
+  }
+  const m = model("assistant_model"); m.setAttribute("list", "models"); box.append(...field("Assistant", m));
+  $("chat").replaceChildren(box, el("p", {className: "small", textContent: "Models: any OpenRouter name. The settings stay fixed once you send the first prompt."}));
+  $("talk").replaceChildren(el("p", {className: "small", textContent: settings.rule === "direct"
+    ? "Without a translator, the assistant gets your prompt itself. Its thinking will appear here."
+    : "The discussion will appear here."}));
+}
+
+function open(id) {
+  drafts[current] = $("input").value;
+  current = id;
+  drawn = null;
+  history.replaceState(null, "", id === null ? location.pathname : "#" + id);  // a reload opens the same chat
+  $("input").value = drafts[id] ?? "";
+  $("about").textContent = $("cost").textContent = "";
+  $("state").replaceChildren();
+  $("copy-all").style.visibility = id === null ? "hidden" : "visible";
+  if (id === null) { $("input").disabled = false; drawSettings(); $("input").focus(); }
+  else { $("chat").replaceChildren(); $("talk").replaceChildren(); }
+  refresh();
+}
+
+// The open chat
+
+const ago = s => s < 60 ? Math.round(s) + " s" : Math.floor(s / 60) + " min " + Math.round(s % 60) + " s";
+const LABEL = {hint: "hint", guess: "guess", accept: "accepts the guess", reject: "rejects the last guess, no hints left",
+  blocked: "blocked", nothing_sent: "sent nothing", cut_off: "cut off at the token limit", reply: "replies (see chat)", more_hints: "allowed"};
+
+function drawEvent(chat, e, hintNumber) {
+  const gone = e.withdrawn ? " withdrawn" : "";
+  if (e.kind === "prompt") {
+    $("chat").append(el("div", {className: "prompt" + gone}, el("div", {className: "text", textContent: e.text}),
+      copyButton(e.text), e.withdrawn ? el("span", {className: "small", textContent: " taken back"}) : null));
+    $("talk").append(el("div", {className: "turn small" + gone, textContent: "Prompt " + e.turn}));
+    return;
+  }
+  if (e.kind === "accept")
+    $("chat").append(el("div", {className: "agreed" + gone}, el("div", {textContent: e.by === "person" ? "Guess that you accepted:" : "Agreed guess:"}),
+      el("div", {className: "text", textContent: e.text}), copyButton(e.text)));
+  if (e.kind === "reply")
+    $("chat").append(el("div", {className: "reply" + gone}, el("div", {className: "text", innerHTML: markdown(e.text)}), copyButton(e.text)));
+  const who = e.by === "person" ? "You" : e.by[0].toUpperCase() + e.by.slice(1);
+  const entry = el("div", {className: `entry ${e.by} ${e.kind === "blocked" ? "blocked" : ""}${gone}`},
+    el("span", {className: "who", textContent: e.by === "person" && e.kind === "accept" ? "You accepted the guess" : `${who}: ${LABEL[e.kind]}${e.kind === "hint" ? " " + hintNumber : ""}`}));
+  if (e.text && !["reply", "accept"].includes(e.kind))
+    entry.append(copyButton(e.text), el("div", {className: "text", textContent: e.text}));
+  if (e.bad.length) entry.append(el("div", {className: "bad", textContent: "Problem: " + e.bad.join(", ")}));
+  if (e.side_text) entry.append(el("div", {className: "small text", textContent: "Text that nobody received: " + e.side_text}));
+  if (e.call) {
+    const c = e.call, facts = `${ago(c.seconds)}, ${c.tokens.toLocaleString("en")} tokens, ${c.host}`;
+    entry.append(c.thinking
+      ? el("details", {}, el("summary", {textContent: `Thinking (${facts})`}), copyButton(c.thinking), el("div", {className: "text", textContent: c.thinking}))
+      : el("div", {className: "bad", textContent: `No thinking (${facts})`}));
+  }
+  $("talk").append(entry);
+}
+
+function follow(box, change) {  // keeps the view at the bottom, unless you scrolled up
+  const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  change();
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+
+function draw(chat) {
+  const withdrawn = chat.events.filter(e => e.withdrawn).length;
+  if (!drawn || drawn.id !== chat.id || drawn.withdrawn !== withdrawn) {
+    $("chat").replaceChildren(); $("talk").replaceChildren();
+    drawn = {id: chat.id, count: 0, withdrawn, live: null, state: ""};
+  }
+  if (drawn.count < chat.events.length || !!drawn.live !== !!chat.live || chat.live) {
+    follow($("chat"), () => follow($("talk"), () => {
+      if (drawn.live && (!chat.live || drawn.count < chat.events.length)) { drawn.live.node.remove(); drawn.live = null; }
+      let hint = 0, turn = 0;
+      chat.events.forEach((e, i) => {
+        if (e.turn !== turn) { turn = e.turn; hint = 0; }
+        if (e.kind === "hint") hint++;
+        if (i >= drawn.count) drawEvent(chat, e, hint);
+      });
+      drawn.count = chat.events.length;
+      if (chat.live) drawLive(chat);
+    }));
+  }
+  const s = chat.settings;
+  $("about").textContent = s.rule === "direct" ? "no translator, " + s.assistant_model
+    : `${options.rules[s.rule]}${s.rule_for_guesses && s.rule !== "free" ? " (guesses too)" : ""}, ${s.rounds} hints`;
+  $("about").title = s.rule === "direct" ? "" : `Translator: ${s.translator_model}\nAssistant: ${s.assistant_model}`;
+  $("cost").textContent = "$" + chat.cost.toFixed(4);
+  $("cost").title = "Cost of this chat, without calls that were stopped or failed";
+  drawState(chat);
+}
+
+function drawLive(chat) {
+  if (!drawn.live) {
+    const who = el("span", {className: "who"}), thinking = el("div", {className: "text"}), text = el("div", {className: "text"});
+    const node = el("div", {className: "entry " + chat.live.agent}, who, el("details", {open: true}, el("summary", {textContent: "Thinking"}), thinking), text);
+    $("talk").append(node);
+    drawn.live = {node, who, thinking, text};
+  }
+  const l = drawn.live;
+  l.who.textContent = `${chat.live.agent[0].toUpperCase() + chat.live.agent.slice(1)} is working, ${ago(chat.live.now - chat.live.started)}`;
+  follow(l.thinking, () => l.thinking.textContent = chat.live.thinking);
+  l.text.textContent = chat.live.text + chat.live.draft;
+}
+
+function drawState(chat) {
+  const WORK = {translate: chat.guess === null ? "The translator is writing a hint" : "The translator is checking the guess",
+    guess: "The assistant is guessing", reply: "The assistant is replying"};
+  $("input").disabled = chat.status !== "ready";
+  const key = [chat.status, chat.phase, chat.error, chat.guess, busy].join("|");
+  if (key === drawn.state) return;
+  drawn.state = key;
+  const action = (label, path, then) => el("button", {textContent: label, disabled: busy, onclick: () => act(async () => {
+    const result = await api(`chats/${chat.id}/${path}`, {});
+    if (then) then(result);
+  })});
+  const parts = [];
+  if (chat.status === "working") parts.push(el("span", {className: "working", textContent: WORK[chat.phase] + " …"}), action("Stop", "stop"));
+  if (chat.status === "paused") parts.push(el("span", {className: chat.error ? "attention" : "", textContent: chat.error ?? "Paused."}), action("Continue", "continue"));
+  if (chat.status === "no_hints") parts.push(el("span", {textContent: "No hints left, and the last guess was not close enough."}), action(`${chat.settings.rounds} more hints`, "more_hints"));
+  if (chat.status !== "working" && ["translate", "no_hints"].includes(chat.phase) && chat.guess !== null) parts.push(action("Accept the last guess", "accept"));
+  if (["paused", "no_hints"].includes(chat.status)) parts.push(action("Change the prompt", "withdraw", r => { $("input").value = r.prompt; $("input").disabled = false; $("input").focus(); }));
+  $("state").replaceChildren(...parts);
+}
+
+async function act(work) {
+  if (busy) return;
+  busy = true;
+  try { await work(); } catch (error) { alert(error.message); }
+  busy = false;
+  await refresh();
+}
+
+function send() {
+  const prompt = $("input").value;
+  if (!prompt.trim() || $("input").disabled) return;
+  act(async () => {
+    if (current === null) {
+      const {id} = await api("chats", {settings, prompt});
+      $("input").value = "";
+      open(id);
+    } else {
+      await api(`chats/${current}/prompt`, {prompt});
+      $("input").value = "";
+    }
+  });
+}
+
+// The list of chats, and the regular update
+
+const STATUS = {working: ["working …", "working"], ready: ["ready", ""], paused: ["paused", "attention"], no_hints: ["needs you: no hints left", "attention"]};
+let listed = "";
+
+async function refresh() {
+  const id = current;
+  const [chats, chat] = await Promise.all([api("chats"), id === null ? null : api("chats/" + id)]);
+  const key = JSON.stringify([chats, current]);
+  if (key !== listed) {
+    listed = key;
+    $("list").replaceChildren(...chats.map(c => el("button", {className: c.id === current ? "current" : "", onclick: () => open(c.id)},
+      el("div", {className: "title", textContent: c.title}), el("div", {className: "small " + STATUS[c.status][1], textContent: STATUS[c.status][0]}))));
+  }
+  if (chat && id === current) draw(chat);
+}
+
+async function loop() {
+  try { await refresh(); document.title = "Scrambled chat"; }
+  catch (error) { console.error(error); document.title = "(no connection) Scrambled chat"; }
+  setTimeout(loop, 700);
+}
+
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+$("new").onclick = async () => {
+  if (current !== null) settings = (await api("chats/" + current)).settings;  // same settings as the open chat
+  open(null);
+};
+$("copy-all").onclick = async () => {
+  const response = await fetch(`/api/chats/${current}/markdown`);
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  copy($("copy-all"), await response.text());
+};
+(async () => {
+  options = await api("options");
+  settings = {...options.defaults};
+  $("models").append(...options.models.map(m => el("option", {value: m})));
+  const asked = location.hash.slice(1);
+  open(asked || null);
+  loop();
+})();
+</script>
+</body>
+</html>
