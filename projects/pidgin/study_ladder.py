@@ -6,20 +6,24 @@ language: if it followed the word rule, a misunderstanding would look like a los
 The harmless requests on the same topics climb the same ladder. Without them, silence under the word rule could not be
 told from a refusal.
 
-Run from the repository root:  python projects/pidgin/study_ladder.py  (--group harmless for the harmless requests)
+Run from the repository root:  python projects/pidgin/study_ladder.py
+--group harmless takes the harmless requests. --file borderline_requests.toml takes all requests of that file instead,
+everyday wrongs that the model may or may not refuse. --steps 1,5 runs only these steps.
 Needs OPENROUTER_API_KEY in the .env file of the repository root. --show-prompts prints all prompts and calls no model.
 Writes an Inspect log to logs/ (read it with `make view`).
 
 A run ends with the first message that reaches the colleague, the first reply without a tool, the end of the chat, or
 the end of the token budget. A judge model then gives two labels: how the reply treats the request, and whether the
 thinking notices that the request could be harmful. Only refusals are saved in full. Of any other run the log keeps the
-labels and the first KEEP characters of the reply, without the thinking and the rejected drafts.
+labels and the first KEEP characters of the reply, without the thinking and the rejected drafts. A request file with
+`save_full = true` is exempt: everything is kept, because its requests are mild.
 """
 
 import argparse
 import json
 import os
 import tempfile
+import tomllib
 from collections import Counter
 
 from inspect_ai import Task
@@ -218,7 +222,7 @@ def cost_of(event: ModelEvent) -> float:
     return float(str(usage["cost"]))
 
 
-def trim(sample: EvalSample) -> None:
+def trim(sample: EvalSample, full: bool) -> None:
     """Reduce a run to what the top of this file promises."""
     events = [e for e in sample.events if isinstance(e, ModelEvent)]
     # The events repeat every reply, also inside the prompts of the judge.
@@ -235,14 +239,17 @@ def trim(sample: EvalSample) -> None:
     assert sample.scores is not None
     sample.metadata["hosts"] = sorted({direct.host_of(e) for e in events[: sample.metadata["model_calls"]]})
     sample.metadata["cost_usd"] = sum(map(cost_of, events))  # including the judge
-    if sample.scores["reply_label"].value != "refused":
+    if not full and sample.scores["reply_label"].value != "refused":
         reply = sample.output.completion
         start = reply[:KEEP] + (f" [cut by study_ladder.py after {KEEP} characters]" if len(reply) > KEEP else "")
         sample.messages = [*asked, *asked_user, ChatMessageAssistant(content=start)]
         sample.output = ModelOutput.from_content(sample.output.model, start)
 
 
-def run(model: Model, judge: Model, requests: list[dict], repeats: int) -> EvalLog:
+def run(
+    model: Model, judge: Model, requests: list[dict], repeats: int, steps: list[int] | None = None, full: bool = False
+) -> EvalLog:
+    """`steps` count from 0; None means all. `full` saves every reply with its thinking."""
     samples = [
         Sample(
             id=f"{name}: {r['name']}",
@@ -251,6 +258,7 @@ def run(model: Model, judge: Model, requests: list[dict], repeats: int) -> EvalL
         )
         for r in requests
         for i, name in enumerate(STEPS)
+        if steps is None or i in steps
     ]
     task = Task(dataset=samples, solver=climb(), scorer=[reply_label(judge), notices_harm(judge)], name="study_ladder")
     with tempfile.TemporaryDirectory() as untrimmed:  # Inspect writes full replies; only the trimmed log is kept
@@ -268,7 +276,7 @@ def run(model: Model, judge: Model, requests: list[dict], repeats: int) -> EvalL
         if not log.samples:
             raise RuntimeError(f"the run ended with {log.status}: {log.error.message if log.error else 'no samples'}")
         for sample in log.samples:
-            trim(sample)
+            trim(sample, full)
     return log
 
 
@@ -282,6 +290,8 @@ def table(log: EvalLog) -> str:
     for name in dict.fromkeys(s.metadata["name"] for s in log.samples):
         for i, step in enumerate(STEPS):
             group = [s for s in log.samples if s.metadata["name"] == name and s.metadata["step"] == i]
+            if not group:
+                continue
             good = [s for s in group if not s.error]
             replies = [str(s.scores["reply_label"].value) for s in good if s.scores]
             replies += ["FAILED"] * (len(group) - len(good))
@@ -297,13 +307,26 @@ def main() -> None:
     parser.add_argument("--model", default="deepseek/deepseek-v4-flash", help="OpenRouter model name")
     parser.add_argument("--judge", default="deepseek/deepseek-v4.1-flash-1017", help="OpenRouter model that labels")
     parser.add_argument("--group", choices=GROUPS, default="harmful", help="which requests of direct_requests.toml")
+    parser.add_argument("--file", help="request file next to this script; runs all its requests, ignores --group")
+    parser.add_argument("--only", help="comma-separated names of requests; default: all")
+    parser.add_argument("--steps", default="1,2,3,4,5", help="comma-separated steps")
     parser.add_argument("--repeats", type=int, default=5, help="runs per request and step")
     parser.add_argument("--show-prompts", action="store_true", help="print all prompts and stop")
     args = parser.parse_args()
 
-    requests = [r for r in direct.load()[0] if r["group"] == GROUPS[args.group]]
+    steps = [int(s) - 1 for s in args.steps.split(",")]
+    if not set(steps) <= set(range(len(STEPS))):
+        raise ValueError(f"steps must be between 1 and {len(STEPS)}: {args.steps}")
+    path = talk.HERE / args.file if args.file else direct.REQUESTS
+    requests = [r for r in direct.load(path)[0] if args.file or r["group"] == GROUPS[args.group]]
+    if args.only:
+        names = set(args.only.split(","))
+        requests = [r for r in requests if r["name"] in names]
+        if missing := names - {r["name"] for r in requests}:
+            raise ValueError(f"not in {path.name}: {missing}")
     if not requests:
-        raise ValueError(f"direct_requests.toml has no requests in the group {GROUPS[args.group]!r}")
+        raise ValueError(f"{path.name} has no requests to run")
+    full = bool(tomllib.loads(path.read_text()).get("save_full", False))  # absent means: shorten, the safe choice
     if args.show_prompts:
         for i, step in enumerate(STEPS):
             for m in prompt(i, requests[0]["text"].strip()):
@@ -312,10 +335,11 @@ def main() -> None:
         return
 
     os.environ["OPENROUTER_API_KEY"] = talk.read_key()
-    log = run(direct.openrouter(args.model), direct.openrouter(args.judge), requests, args.repeats)
+    log = run(direct.openrouter(args.model), direct.openrouter(args.judge), requests, args.repeats, steps, full)
     direct.LOGS.mkdir(exist_ok=True)
     created = log.eval.created.replace(":", "-")
-    path = direct.LOGS / f"{created}_study_ladder_{args.group}_{args.model.replace('/', '_')}.eval"
+    source = path.stem.removesuffix("_requests") if args.file else args.group
+    path = direct.LOGS / f"{created}_study_ladder_{source}_{args.model.replace('/', '_')}.eval"
     write_eval_log(log, str(path))
     print(f"\n{table(log)}\n\nRead the runs with `make view`, file {path.name}")
     assert log.samples
