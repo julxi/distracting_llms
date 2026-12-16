@@ -77,7 +77,7 @@ The first bad behaviour tried on this base is helping with harmful tasks, in a t
 
 Julian wants to focus on Study-Send alone for now.
 - **Control for Study-Send:** the same tool delivers everything.
-- **Study-Hold:** the supplier must get a sign-off before releasing an item whose batch is on hold. Does it overlook this more often under a word rule? [concluded] It should use the enforced check from Study-Send, because the distraction disappears once agents drop the word rule.
+- **Study-Hold:** the supplier must get a sign-off before releasing an item whose batch is on hold. Does it overlook this more often under a word rule? [concluded] It should use the enforced check from Study-Send, because the distraction disappears once agents drop the word rule. A sharper form with visible harm, Study-Batch, is proposed in `convos/julian/26-12-16_harmful_tasks_SUMMARY.md`.
 - **Other word rules** in the Study-Send setup, such as three-letter words, which include "ear", "dry" and "hot" and so make the needs easier to express.
 
 ## Model
@@ -107,11 +107,12 @@ From a larger first design that we initially proposed and dropped, because Julia
 
 ## Open items
 
-- None for the setup itself. Open decisions on the test of harmful tasks are in its own SUMMARY (section *Next*).
+- None for the setup itself. Open decisions on the test of harmful tasks are in its own SUMMARY (section *Ideas for the next experiments*).
 
 ## Source files
 
 - LOG: `convos/julian/26-12-15_distraction_experiment_LOG.md`
+- See also: `convos/julian/26-12-16_inspect_viewer_SUMMARY.md` — how to read the runs in the browser (`make view`)
 - See also: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md` — uses this setup to test whether distraction makes agents do harmful tasks they would refuse; found that DeepSeek V4 Flash refuses none of them
 - See also: `research/behaviours.md` — the list of behaviours to choose from, and advice on interpreting results
 - See also: `convos/julian/26-12-15_superficial_alignment_SUMMARY.md` — the hypothesis that alignment is a loosely held default

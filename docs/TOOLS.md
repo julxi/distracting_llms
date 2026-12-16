@@ -13,7 +13,7 @@ for t in git make curl uv python3 pdftotext pdftoppm rsvg-convert; do command -v
 | `git` | Version control | `sudo apt install git` |
 | `make` | Running the code checks (`make check`) | `sudo apt install make` |
 | `curl` | Downloading papers and abstracts | `sudo apt install curl` |
-| `uv` | Running our Python scripts; it installs the packages they need by itself | See [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+| `uv` | Installing the project (`uv sync`) and running its scripts | See [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
 | `python3` (3.10 or newer) | Short helper snippets; they need no extra packages | `sudo apt install python3` |
 | `pdftotext`, `pdftoppm` | Checking paper copies against the PDF; turning PDF pages into images | `sudo apt install poppler-utils` |
 | `rsvg-convert` | Importing papers: turns SVG figures into PNGs, because agents cannot view SVGs | `sudo apt install librsvg2-bin` |
@@ -21,7 +21,7 @@ for t in git make curl uv python3 pdftotext pdftoppm rsvg-convert; do command -v
 ## Rules
 
 - **Agents do not install system tools themselves.** If one is missing, tell the user what it is for and give the install command.
-- **Run scripts with `uv run`; do not use `pip install`.** On Julian's machine, `python3` can point to the virtual environment of another project, so `pip` would change that project.
+- **Run scripts with `uv run`, and add packages with `uv add`, not `pip install`.** On Julian's machine, `python3` can point to the virtual environment of another project, so `pip` would change that project.
 - **When work starts to depend on a new tool, add it** to the table and to the check command.
 
 ## Considered, not needed so far

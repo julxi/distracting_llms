@@ -4,13 +4,10 @@ Read this in full before writing code or running an experiment in this project. 
 
 ## Project Structure
 
-Each coding project lives in its own folder under `projects/`. An example layout for Python projects — adapt or replace it for your stack:
+Each coding project lives in its own folder under `projects/` and is installed as a package of that name (`projects/pidgin` → `from pidgin import …`). All code in the repository shares one `pyproject.toml`, one `uv.lock` and one `.venv`, all in the root. The layout below is an example for larger projects; Pidgin keeps its scripts directly in its folder:
 
 ```
 projects/<project_name>/
-├── pyproject.toml          # All dependencies (don't pin versions unless necessary)
-├── .env                    # API keys — the user provides this; NEVER hardcode keys
-├── .gitignore              # Exclude .venv/, .env, __pycache__/, large data folders
 ├── src/
 │   ├── __init__.py
 │   └── utils.py            # See below
@@ -23,7 +20,11 @@ projects/<project_name>/
 └── tests/                  # Optional; discuss with the user what's worth testing
 ```
 
-**Setup**: install with `pip install -e .` in a project-local `.venv` so all imports work regardless of working directory.
+**Setup**: `uv sync` in the repository root installs all packages and our own code into `.venv`, in editable form, so imports work from any directory.
+- **Add a dependency** with `uv add <package>` (`uv add --dev` for check tools), not with a `# /// script` header in the script: plain `python`, VS Code and the checks do not read those headers.
+- **A new project** needs an `__init__.py` and its name in `module-name` in `pyproject.toml`.
+
+The `.env` with the API keys is in the repository root.
 
 **`src/utils.py` should contain**:
 - Environment variable loading (from `.env`)
@@ -104,7 +105,7 @@ Research code needs fewer tests than production code, but some are still worth h
 Run `make check` from the repository root before committing code. It changes no code and stops at the first failing check: ruff lint, ruff formatting, mypy (types), then the tests. `make fix` formats the code and applies safe lint fixes. `uv` installs the tools by itself, at the versions in `uv.lock`; the rules and the reasons for them are in `pyproject.toml`.
 
 - **A git hook runs the same checks** before every commit that contains code, on the staged files. Switch it on once per clone with `make hooks`. If it stops a commit, fix the cause; agents do not use `--no-verify`.
-- **New code under `projects/`:** ruff covers it automatically. mypy and the tests cover only `papers/`, because each project has its own dependencies; give a new project its own runs and add them to the `types` and `test` targets in the `Makefile`.
+- **The checks cover all code**, in `papers/` and `projects/`. Tests sit next to the code as `test_*.py`. They call no real model and are limited to faults that would leave plausible but wrong results.
 - **Silence a false alarm on its own line, with a reason** (`# noqa: B023 - called within the same iteration`), not by switching the rule off for the whole repository.
 - **The checks cannot see most silent failures.** They catch swallowed exceptions, but not a `d.get(key, default)` that hides a missing key, nor wrong output of the right shape.
 

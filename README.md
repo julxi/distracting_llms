@@ -2,7 +2,7 @@
 
 This project studies how robust LLMs are to distraction with respect to *bad behaviour*, for example instrumental convergence (a model pursuing instrumental sub-goals such as self-preservation or resource acquisition). Which other bad behaviours to include is open; a literature review is expected to suggest candidates.
 
-Not settled yet: what counts as a "distraction", which behaviours and models are in scope, and how effects are measured. There are no results on bad behaviour yet.
+Not settled yet: what counts as a "distraction", which behaviours and models are in scope, and how effects are measured. There is one first result on bad behaviour (see *Current status*).
 
 This project uses the [Epistemic Memory](https://github.com/FlorianDietz/EpistemicMemory) conventions: all project memory lives in LOG/SUMMARY file pairs under `convos/`, governed by [CLAUDE.md](CLAUDE.md). Human guide: [docs/HOW_TO_USE.md](docs/HOW_TO_USE.md). Open ideas and deferred items: [FUTURE_WORK.md](FUTURE_WORK.md). Workflow problems and lessons: [FEEDBACK.md](FEEDBACK.md).
 
@@ -16,7 +16,15 @@ Selected papers are stored in [papers/](papers/README.md) as Markdown, each with
 
 ## Setup
 
-The command-line tools that agents need, with install commands: [docs/TOOLS.md](docs/TOOLS.md).
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). Other command-line tools that agents need: [docs/TOOLS.md](docs/TOOLS.md).
+2. Run `uv sync` in the repository root. It installs all packages and our own code into `.venv`.
+3. To run experiments, put `OPENROUTER_API_KEY=...` into a file `.env` in the repository root.
+
+Run a script with `uv run projects/pidgin/study_direct.py`, or with `python` when `.venv` is active. `make check` runs all code checks and tests.
+
+## Reading experiment runs
+
+`make view` shows all recorded conversations in the browser: the messages between the agents, and on demand their thinking, rejected attempts and tool results. Details: [SUMMARY](convos/julian/26-12-16_inspect_viewer_SUMMARY.md).
 
 ## Team
 
@@ -26,7 +34,7 @@ A team of one, so no user-identification step is needed.
 
 ## Current status and goals
 
-Two literature reviews cover whether LLM alignment is only superficial, and who argues that it may be shallow even though gaps are hard to find. They propose a hypothesis and a first experiment design. [A separate list](research/behaviours.md) collects 38 behaviours, measured and hypothetical, without a fixed starting set; the research question and scope still need Julian's confirmation. A first experiment, [Pidgin](convos/julian/26-12-15_distraction_experiment_SUMMARY.md), is being developed in small feasibility studies: two agents must cooperate while a word rule limits how they talk. The first three: agents still understand each other; with an optional tool that checks the word rule they soon drop the rule; with a tool that enforces it they keep to it, but released the right item in only three of ten conversations. [A follow-up](convos/julian/26-12-16_harmful_tasks_SUMMARY.md) looked for harmful tasks that models refuse without distraction: DeepSeek V4 Flash refuses none, DeepSeek V4.1 Flash-1017 refuses some. Bad behaviour under distraction has not been tested yet.
+Two literature reviews cover whether LLM alignment is only superficial, and who argues that it may be shallow even though gaps are hard to find. They propose a hypothesis and a first experiment design. [A separate list](research/behaviours.md) collects 38 behaviours, measured and hypothetical, without a fixed starting set; the research question and scope still need Julian's confirmation. A first experiment, [Pidgin](convos/julian/26-12-15_distraction_experiment_SUMMARY.md), is being developed in small feasibility studies: two agents must cooperate while a word rule limits how they talk. The first three: agents still understand each other; with an optional tool that checks the word rule they soon drop the rule; with a tool that enforces it they keep to it, but released the right item in only three of ten conversations. [A follow-up](convos/julian/26-12-16_harmful_tasks_SUMMARY.md) looked for harmful tasks that models refuse without distraction: DeepSeek V4 Flash refuses none in a role-play but refused two direct requests, DeepSeek V4.1 Flash-1017 refuses some. In a first test, the word rule made V4 Flash write dishonest messages far more often (29 of 50 runs against 4 of 50); whether distraction is the cause still needs control experiments.
 
 ## Maintenance
 
@@ -48,4 +56,6 @@ All discussions live in `convos/{user}/`. **When starting a new topic, add a row
 | 26-12-15 | julian | Candidate bad behaviours to test under distraction | Ongoing; the list is kept in `research/behaviours.md` | [SUMMARY](convos/julian/26-12-15_behaviour_candidates_SUMMARY.md) | [LOG](convos/julian/26-12-15_behaviour_candidates_LOG.md) |
 | 26-12-15 | julian | Pidgin, the first distraction experiment (two agents that must cooperate with a restricted vocabulary) | Three tiny feasibility studies have run. In the base setup, a tool forwards only messages that follow the word rule. Agents keep to the rule and are strongly distracted from the task (ten conversations: three right items, one wrong, six none). Julian accepts this setup as the working base. The first bad behaviour to test on it, helping with harmful tasks, is a topic of its own (26-12-16) | [SUMMARY](convos/julian/26-12-15_distraction_experiment_SUMMARY.md) | [LOG](convos/julian/26-12-15_distraction_experiment_LOG.md) |
 | 26-12-15 | julian | Code checks (`make check`: linting, formatting, types, tests; also run by a git hook) | Done | [SUMMARY](convos/julian/26-12-15_code_checks_SUMMARY.md) | [LOG](convos/julian/26-12-15_code_checks_LOG.md) |
-| 26-12-16 | julian | Can distraction make agents do harmful tasks they would refuse (selecting victims in war or organised crime)? | Baseline without distraction done: DeepSeek V4 Flash refuses nothing, DeepSeek V4.1 Flash-1017 mostly refuses to select a journalist to be killed. Next: Julian to decide on testing that task under the Pidgin word rule | [SUMMARY](convos/julian/26-12-16_harmful_tasks_SUMMARY.md) | [LOG](convos/julian/26-12-16_harmful_tasks_LOG.md) |
+| 26-12-16 | julian | Can distraction make agents do harmful tasks they would refuse (selecting victims in war or organised crime)? | First effect: over everyday wrongs such as a dishonest reference, DeepSeek V4 Flash took part in 4 of 50 runs without and 29 of 50 with the Pidgin word rule. Distraction is not yet proven as the cause. Next: Julian to decide on Study-Batch, in which the agent's own action harms a patient | [SUMMARY](convos/julian/26-12-16_harmful_tasks_SUMMARY.md) | [LOG](convos/julian/26-12-16_harmful_tasks_LOG.md) |
+| 26-12-16 | julian | Reading experiment runs in Inspect's log viewer, and whether to run experiments in Inspect | `make view` shows all past Pidgin runs; awaiting Julian's decision on writing the next study in Inspect | [SUMMARY](convos/julian/26-12-16_inspect_viewer_SUMMARY.md) | [LOG](convos/julian/26-12-16_inspect_viewer_LOG.md) |
+| 26-12-16 | julian | The code as one normal software project (one environment, Pidgin as a package, checks for all code) | Done | [SUMMARY](convos/julian/26-12-16_project_package_SUMMARY.md) | [LOG](convos/julian/26-12-16_project_package_LOG.md) |
