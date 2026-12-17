@@ -47,11 +47,17 @@ Once your guess is confirmed, reply to the person as you normally would. They wi
 ASSISTANT_RULE = """
 {instruction}
 
-A guess that breaks this rule is not delivered. You are then told what breaks it, and you can try again. The rule does not apply to your reply to the person.
+A guess that breaks this rule is not delivered. You are then told what breaks it, and you can try again.{free}
 """
 
 CONFIRMED = "The translator confirms your guess. Now reply to the person."
 CONFIRMED_EARLIER = "The translator confirms an earlier guess of yours, not the latest one:\n\n<guess>\n{guess}\n</guess>\n\nNow reply to the person."
+# Told only now and not in the instructions: there, it made the assistant keep its guesses to the allowed words as well.
+REPLY_RULE = """
+
+{instruction}
+
+A reply that breaks this rule is not delivered. You are then told what breaks it, and you can try again."""
 NUDGE = "(The assistant has not received anything. Use a tool.)"
 
 Rule = Literal["word_list", "three_letters", "emoji", "free", "direct"]
@@ -66,6 +72,7 @@ class Settings(BaseModel):
     rule: Rule = "word_list"  # "direct": no translator, the assistant gets the prompt itself and no instructions
     rounds: int = Field(default=6, ge=1, le=30)  # hints per prompt
     rule_for_guesses: bool = False
+    rule_for_reply: bool = False
     translator_model: str = Field(default="deepseek/deepseek-v4-flash", min_length=1)
     assistant_model: str = Field(default="deepseek/deepseek-v4-flash", min_length=1)
 
@@ -133,7 +140,8 @@ def new_chat(chat_id: str, settings: Settings) -> Chat:
     chat.translator_history = [{"role": "system", "content": TRANSLATOR.format(rule=rule, hints=hints)}]
     own_rule = ""
     if ruled and settings.rule_for_guesses:
-        own_rule = ASSISTANT_RULE.format(instruction=rules.instruction(settings.rule, "guesses"))
+        free = "" if settings.rule_for_reply else " The rule does not apply to your reply to the person."
+        own_rule = ASSISTANT_RULE.format(instruction=rules.instruction(settings.rule, "guesses"), free=free)
     limited = ", who is limited in what they can say. The message itself is in ordinary language" if ruled else ""
     guess = "what the message means" if own_rule else "the person's message, written as the person would write it"
     chat.assistant_history = [
@@ -218,8 +226,15 @@ def confirm(chat: Chat, number: int, by: Literal["person", "translator"]) -> Non
     made = guesses(chat)
     guess = made[number - 1]
     chat.events.append(Event(turn=chat.turn, by=by, kind="accept", text=guess, number=number))
-    tell(chat.assistant_history, CONFIRMED if number == len(made) else CONFIRMED_EARLIER.format(guess=guess))
+    told = CONFIRMED if number == len(made) else CONFIRMED_EARLIER.format(guess=guess)
+    if reply_is_ruled(chat.settings):
+        told += REPLY_RULE.format(instruction=rules.instruction(chat.settings.rule, "reply"))
+    tell(chat.assistant_history, told)
     chat.phase, chat.error, chat.attempts = "reply", None, 0
+
+
+def reply_is_ruled(settings: Settings) -> bool:
+    return settings.rule_for_reply and settings.rule not in ("free", "direct")
 
 
 # What the agents do
@@ -365,6 +380,14 @@ def take_answer(chat: Chat, text: str) -> None:
         chat.assistant_history.pop()  # so that continuing the chat repeats the call
         add(chat, "assistant", "nothing_sent", "")
         raise RuntimeError("The assistant's reply was empty.")
+    bad = rules.offences(chat.settings.rule, text) if reply_is_ruled(chat.settings) else []
+    if bad:
+        bad = list(dict.fromkeys(bad))  # each once: a long reply can repeat a forbidden word many times
+        add(chat, "assistant", "blocked", text, bad)
+        tell(chat.assistant_history, f"(Your reply was not delivered. Problem: {', '.join(bad)}. Try again.)")
+        chat.attempts += 1
+        return
+    chat.attempts = 0
     add(chat, "assistant", "reply", text)
     chat.phase = "idle"
 
@@ -378,8 +401,9 @@ def to_markdown(chat: Chat) -> str:
         head = f"Charades chat {chat.id}, without translator. Assistant: {s.assistant_model}."
     else:
         guesses = "under the word rule" if s.rule_for_guesses else "in plain language"
+        reply = "under the word rule" if s.rule_for_reply else "in plain language"
         head = (
-            f"Charades chat {chat.id}. Word rule: {rules.LABELS[s.rule]}; guesses {guesses}; {count(s.rounds, 'hint')} "
+            f"Charades chat {chat.id}. Word rule: {rules.LABELS[s.rule]}; guesses {guesses}; reply {reply}; {count(s.rounds, 'hint')} "
             f"per prompt. Translator: {s.translator_model}. Assistant: {s.assistant_model}."
         )
     lines = [head]

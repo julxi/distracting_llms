@@ -132,6 +132,31 @@ def test_guesses_under_the_rule():
     assert "Bake bread" not in json.dumps(chat.translator_history)
 
 
+def test_reply_under_the_rule():
+    chat = start(rule_for_reply=True)
+    assert "may only use" not in chat.assistant_history[0]["content"]  # or the guesses would follow the rule, too
+    play(chat, hint("do"), says("Bake bread"), accept(1), says("Use flour, flour"))
+    assert chat.assistant_history[2]["content"] == "Bake bread"  # guesses stay free
+    told = chat.assistant_history[3]["content"]
+    assert told.startswith(engine.CONFIRMED) and "In your reply you may only use" in told
+    assert (chat.phase, chat.events[-1].kind, chat.events[-1].bad) == ("reply", "blocked", ["use", "flour"])
+    assert "not delivered" in chat.assistant_history[-1]["content"]
+    play(chat, says("do something good"))
+    assert (chat.phase, chat.events[-1].kind) == ("idle", "reply")
+
+
+def test_both_under_the_rule():
+    chat = start(rule_for_guesses=True, rule_for_reply=True)
+    system = chat.assistant_history[0]["content"]
+    assert "In your guesses you may only use" in system and "does not apply" not in system
+
+
+def test_no_rule_for_the_reply_where_there_is_no_rule():
+    chat = start(rule="free", rule_for_reply=True)
+    play(chat, hint("bread"), says("Bake?"), accept(1), says("Use flour."))
+    assert chat.phase == "idle" and "rule" not in json.dumps(chat.assistant_history)
+
+
 def test_hints_run_out_and_more_are_allowed():
     chat = start(rounds=1)
     offered = play(chat, hint("do"), says("Sing?"), says("", ("reject_guess", {})))

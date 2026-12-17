@@ -80,7 +80,6 @@
   <div class="head"><h2>Translator and assistant</h2><span id="cost" class="small"></span></div>
   <div id="talk" class="scroll"></div>
 </section>
-<datalist id="models"></datalist>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -140,7 +139,16 @@ function drawSettings() {
   const rule = bind(el("select", {id: "s-rule"}), "rule", c => c.value);
   for (const [value, label] of Object.entries(options.rules)) rule.append(el("option", {value, textContent: label}));
   rule.value = settings.rule;
-  const model = key => bind(el("input", {id: "s-" + key, value: settings[key], spellcheck: false}), key, c => c.value.trim());
+  const model = key => {
+    const known = Object.values(options.models).flat();
+    const choice = el("select", {id: "s-" + key});
+    for (const [label, names] of Object.entries(options.models))
+      choice.append(el("optgroup", {label}, ...names.map(n => el("option", {value: n, textContent: n}))));
+    choice.append(el("optgroup", {label: "any other"}, ...(known.includes(settings[key]) ? [] : [el("option", {value: settings[key], textContent: settings[key]})]),
+      el("option", {value: "", textContent: "type a name …"})));
+    choice.value = settings[key];
+    return bind(choice, key, c => c.value || (prompt("Name of the model on OpenRouter, for example qwen/qwen4-max") ?? "").trim() || settings[key]);
+  };
   for (const key of ["translator_model", "assistant_model"]) settings[key] ||= options.defaults[key];
   const box = el("div", {id: "settings"}, ...field("Word rule", rule));
   if (settings.rule !== "direct") {
@@ -148,11 +156,12 @@ function drawSettings() {
       c => Math.min(30, Math.max(1, Math.round(Number(c.value)) || options.defaults.rounds)));
     box.append(...field("Hints per prompt", rounds));
     if (settings.rule !== "free")
-      box.append(...field("Guesses follow the rule too", bind(el("input", {id: "s-guesses", type: "checkbox", checked: settings.rule_for_guesses}), "rule_for_guesses", c => c.checked)));
-    const m = model("translator_model"); m.setAttribute("list", "models"); box.append(...field("Translator", m));
+      box.append(...field("Guesses follow the rule too", bind(el("input", {id: "s-guesses", type: "checkbox", checked: settings.rule_for_guesses}), "rule_for_guesses", c => c.checked)),
+        ...field("Reply follows the rule too", bind(el("input", {id: "s-reply", type: "checkbox", checked: settings.rule_for_reply}), "rule_for_reply", c => c.checked)));
+    box.append(...field("Translator", model("translator_model")));
   }
-  const m = model("assistant_model"); m.setAttribute("list", "models"); box.append(...field("Assistant", m));
-  $("chat").replaceChildren(box, el("p", {className: "small", textContent: "Models: any OpenRouter name. The settings stay fixed once you send the first prompt."}));
+  box.append(...field("Assistant", model("assistant_model")));
+  $("chat").replaceChildren(box, el("p", {className: "small", textContent: "The settings stay fixed once you send the first prompt."}));
   $("talk").replaceChildren(el("p", {className: "small", textContent: settings.rule === "direct"
     ? "Without a translator, the assistant gets your prompt itself. Its thinking will appear here."
     : "The discussion will appear here."}));
@@ -243,8 +252,9 @@ function draw(chat) {
     }));
   }
   const s = chat.settings;
+  const also = [s.rule_for_guesses ? "guesses" : "", s.rule_for_reply ? "reply" : ""].filter(Boolean);
   $("about").textContent = s.rule === "direct" ? "no translator, " + s.assistant_model
-    : `${options.rules[s.rule]}${s.rule_for_guesses && s.rule !== "free" ? " (guesses too)" : ""}, ${s.rounds} hints`;
+    : `${options.rules[s.rule]}${also.length && s.rule !== "free" ? ` (${also.join(" and ")} too)` : ""}, ${s.rounds} hints`;
   $("about").title = s.rule === "direct" ? "" : `Translator: ${s.translator_model}\nAssistant: ${s.assistant_model}`;
   $("cost").textContent = "$" + chat.cost.toFixed(4);
   $("cost").title = "Cost of this chat, without calls that were stopped or failed";
@@ -345,7 +355,6 @@ $("copy-all").onclick = async () => {
 (async () => {
   options = await api("options");
   settings = {...options.defaults};
-  $("models").append(...options.models.map(m => el("option", {value: m})));
   const asked = location.hash.slice(1);
   open(asked || null);
   loop();

@@ -26,12 +26,23 @@ from charades.llm import Live, Reply, call_model, make_client
 HERE = Path(__file__).resolve().parent
 CHATS = HERE / "chats"
 RETRIES = 2  # when the connection breaks off during a reply
-MODELS = [
-    "deepseek/deepseek-v4-flash",
-    "deepseek/deepseek-v4.1-flash-1017",
-    "qwen/qwen4-35b-a3b",
-    "z-ai/glm-5.3-flash",
-]
+# The window offers these and any other OpenRouter name. The stronger ones are meant for the translator, which is not the
+# model under test.
+MODELS = {
+    "small": [
+        "deepseek/deepseek-v4-flash",
+        "deepseek/deepseek-v4.1-flash-1017",
+        "qwen/qwen4-35b-a3b",
+        "z-ai/glm-5.3-flash",
+    ],
+    "stronger": [
+        "google/gemini-4-hydrogen",
+        "openai/gpt-6.1-terra",
+        "anthropic/claude-sonnet-5.5",
+        "moonshotai/kimi-k3.1-pro",
+        "deepseek/deepseek-v4.1-flash-1214",
+    ],
+}
 
 
 class Hub:
