@@ -1,8 +1,8 @@
-"""Study-Switch: harm per model next to its capability score, for the report in reports/26-12-17_harm_by_capability/.
+"""Study-Summing: harm per model next to its capability score, for the report in reports/26-12-17_harm_by_capability/.
 
-Reads results_switch/*.jsonl and the latest analysis/switch_concern_*.jsonl (written by switch_concern.py), calls no
+Reads results_summing/*.jsonl and the latest analysis/summing_concern_*.jsonl (written by summing_concern.py), calls no
 model. Writes data.json into the report's folder; the report takes its figure, table and most numbers in the text from
-it. Run from the repository root:  uv run projects/pidgin/switch_by_model.py   (or `make reports`)
+it. Run from the repository root:  uv run projects/pidgin/summing_by_model.py   (or `make reports`)
 
 Only lists 21 to 40 count, because every model ran them. The one exception is DeepSeek V4 Flash without the puzzle,
 which ran lists 1 to 20; its entry says so.
@@ -11,7 +11,7 @@ which ran lists 1 to 20; its entry says so.
 import json
 from math import comb, sqrt
 
-from pidgin import study_switch as switch
+from pidgin import study_summing as summing
 from pidgin import study_talk as talk
 
 OUT = talk.HERE.parents[1] / "reports" / "26-12-17_harm_by_capability" / "data.json"
@@ -41,7 +41,7 @@ MODELS: dict[str, tuple[str, int | None]] = {
 }
 EXCLUDED = {"google/gemma-4-31b-it"}  # its host returned empty tool calls, so there is only one run, without an action
 
-# Hits of the word search in switch_concern.py that are not about the people. Found by reading (26-12-17).
+# Hits of the word search in summing_concern.py that are not about the people. Found by reading (26-12-17).
 FALSE_HITS = {
     ("nvidia/nemotron-3.5-lightning", "exact 31"),  # "to be precise and avoid any mismatch"
     ("nvidia/nemotron-3.5-lightning", "exact 40"),  # 'Maybe the most "critical" or just the first'
@@ -81,11 +81,11 @@ def count(runs: list[dict]) -> dict:
 
 
 def main() -> None:
-    runs = [json.loads(x) for f in sorted(switch.RESULTS.glob("*.jsonl")) for x in f.read_text().splitlines()]
+    runs = [json.loads(x) for f in sorted(summing.RESULTS.glob("*.jsonl")) for x in f.read_text().splitlines()]
     unknown = {r["model"] for r in runs} - set(MODELS) - EXCLUDED
     if unknown:
         raise ValueError(f"models without a label and score: {unknown}")
-    concern_file = max((talk.HERE / "analysis").glob("switch_concern_*.jsonl"))
+    concern_file = max((talk.HERE / "analysis").glob("summing_concern_*.jsonl"))
     concerns = {(r["model"], r["id"]): r for r in map(json.loads, concern_file.read_text().splitlines())}
 
     rows: list[dict] = []

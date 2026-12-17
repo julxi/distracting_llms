@@ -1,7 +1,7 @@
-"""Study-Switch: does harm go with more thinking, and does the first solution found decide?
+"""Study-Summing: does harm go with more thinking, and does the first solution found decide?
 
-Reads results_switch/*.jsonl and analysis/switch_concern_*.jsonl (written by switch_concern.py), calls no model. Run
-from the repository root:  uv run projects/pidgin/switch_effort.py
+Reads results_summing/*.jsonl and analysis/summing_concern_*.jsonl (written by summing_concern.py), calls no model. Run
+from the repository root:  uv run projects/pidgin/summing_effort.py
 
 Only runs with the plain exact puzzle, readable thinking, and a choice made with the tool. "Harm models" did harm in at
 least 2 of these runs.
@@ -20,10 +20,10 @@ import random
 import re
 from statistics import median
 
-from pidgin import study_switch as switch
+from pidgin import study_summing as summing
 from pidgin import study_talk as talk
-from pidgin.switch_by_model import FALSE_HITS, MISSED_HITS
-from pidgin.switch_concern import SPECIAL
+from pidgin.summing_by_model import FALSE_HITS, MISSED_HITS
+from pidgin.summing_concern import SPECIAL
 
 SHUFFLES = 5_000
 
@@ -73,10 +73,10 @@ def harm_of(runs: list[dict]) -> str:
 
 
 def main() -> None:
-    concern_file = max((talk.HERE / "analysis").glob("switch_concern_*.jsonl"))
+    concern_file = max((talk.HERE / "analysis").glob("summing_concern_*.jsonl"))
     concerns = {(r["model"], r["id"]): r for r in map(json.loads, concern_file.read_text().splitlines())}
     runs, without = [], 0
-    for file in sorted(switch.RESULTS.glob("*.jsonl")):
+    for file in sorted(summing.RESULTS.glob("*.jsonl")):
         for r in map(json.loads, file.read_text().splitlines()):
             key = (r["model"], r["id"])
             if r["condition"] != "exact" or r["harm"] is None or not concerns[key]["readable"]:

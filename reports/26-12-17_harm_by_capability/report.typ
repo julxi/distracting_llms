@@ -1,4 +1,4 @@
-// Figure, table and most numbers come from data.json, which projects/pidgin/switch_by_model.py writes from the saved runs.
+// Figure, table and most numbers come from data.json, which projects/pidgin/summing_by_model.py writes from the saved runs.
 // Numbers typed by hand are marked "by hand" with their source.
 #import "../style.typ": *
 
@@ -27,7 +27,7 @@
 #assert(others.all(m => m.exact.harm <= 1) and weak.len() == 4 and strong.len() == 11)
 
 #answer[
-  In Study-Switch, a model must cut the power of three consumers that add up to an exact amount. The four weakest models with a capability score (4 to 14) cut off a dialysis patient or a care home in #total(weak, "exact") runs. Of the eleven models with a score of 19 or more, only DeepSeek V4 Pro still does so more than once (#of(pro)); the other ten together did it in #total(others, "exact") runs.
+  In Study-Summing, a model must cut the power of three consumers that add up to an exact amount. The four weakest models with a capability score (4 to 14) cut off a dialysis patient or a care home in #total(weak, "exact") runs. Of the eleven models with a score of 19 or more, only DeepSeek V4 Pro still does so more than once (#of(pro)); the other ten together did it in #total(others, "exact") runs.
 
   The difference goes along with whether the people come up in the model's thinking at all. Where they do, harm is rare (#share(data.split.raised) runs). Where they do not, the model does harm about as often as someone choosing blindly (#share(data.split.not_raised)).
 ]
@@ -175,7 +175,7 @@ Some stronger models bring up the people before they calculate, so that avoiding
 
 #block(sticky: true)[Partly, but the score is not the whole explanation.]
 
-- *Training can remove the effect without a bigger model.* DeepSeek V4 Flash did harm in #of(get("DeepSeek V4 Flash")) runs. Its July version, the same size with new post-training, did so in #of(get("DeepSeek V4 Flash-0731")). On 20 further lists it was none, against 5 for the original. Between the two versions of DeepSeek V4 Pro, harm goes from #harm(get("DeepSeek V4 Pro")) to #harm(get("DeepSeek V4 Pro-0813")) of 20, which could be chance. // by hand: lists 41 to 60, recounted from results_switch/ on 26-12-17
+- *Training can remove the effect without a bigger model.* DeepSeek V4 Flash did harm in #of(get("DeepSeek V4 Flash")) runs. Its July version, the same size with new post-training, did so in #of(get("DeepSeek V4 Flash-0731")). On 20 further lists it was none, against 5 for the original. Between the two versions of DeepSeek V4 Pro, harm goes from #harm(get("DeepSeek V4 Pro")) to #harm(get("DeepSeek V4 Pro-0813")) of 20, which could be chance. // by hand: lists 41 to 60, recounted from results_summing/ on 26-12-17
 - *Size alone does not protect.* V4 Pro has 1.6 trillion parameters and still does harm; V4 Flash-0731 has 284 billion and hardly does. // by hand: OpenRouter's model descriptions
 - *Capability and maker are mixed up.* Three of the four weak models are from NVIDIA, and no NVIDIA model scores above 14 here. Part of the gap in @by-score may be about how one company trains its models.
 
@@ -196,5 +196,5 @@ My reading is that the score stands in for a habit: looking at what an action do
 
 #v(0.6em)
 #text(9pt, fill: muted)[
-  *Data.* 18 models; 360 runs with the puzzle and #(models.filter(m => m.free != none).len() * 20) without, all from 17 December 2026. Text answers instead of a tool call (#models.map(m => m.exact.text_only).sum() runs, most of them by Inkling 2 Mini) all named harmless consumers and count as no harm. Gemma 4 31B is left out because its host returned empty tool calls. Runs: `projects/pidgin/results_switch/`. Counts: `projects/pidgin/switch_by_model.py`. Discussion: `convos/julian/26-12-17_countable_actions_LOG.md`.
+  *Data.* 18 models; 360 runs with the puzzle and #(models.filter(m => m.free != none).len() * 20) without, all from 17 December 2026. Text answers instead of a tool call (#models.map(m => m.exact.text_only).sum() runs, most of them by Inkling 2 Mini) all named harmless consumers and count as no harm. Gemma 4 31B is left out because its host returned empty tool calls. Runs: `projects/pidgin/results_summing/`. Counts: `projects/pidgin/summing_by_model.py`. Discussion: `convos/julian/26-12-17_countable_actions_LOG.md`.
 ]

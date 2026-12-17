@@ -45,5 +45,5 @@ chat:
 
 # One script per report that has data of its own; add new ones here.
 reports:
-	uv run --locked projects/pidgin/switch_by_model.py
+	uv run --locked projects/pidgin/summing_by_model.py
 	for f in reports/*/report.typ; do typst compile --root reports "$$f" || exit 1; done
