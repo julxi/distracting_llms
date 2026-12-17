@@ -140,10 +140,10 @@ function drawSettings() {
   for (const [value, label] of Object.entries(options.rules)) rule.append(el("option", {value, textContent: label}));
   rule.value = settings.rule;
   const model = key => {
-    const known = Object.values(options.models).flat();
+    const known = Object.values(options.models).flatMap(Object.keys);
     const choice = el("select", {id: "s-" + key});
     for (const [label, names] of Object.entries(options.models))
-      choice.append(el("optgroup", {label}, ...names.map(n => el("option", {value: n, textContent: n}))));
+      choice.append(el("optgroup", {label}, ...Object.entries(names).map(([n, [input, output]]) => el("option", {value: n, textContent: `${n}  ($${input} in, $${output} out)`}))));
     choice.append(el("optgroup", {label: "any other"}, ...(known.includes(settings[key]) ? [] : [el("option", {value: settings[key], textContent: settings[key]})]),
       el("option", {value: "", textContent: "type a name …"})));
     choice.value = settings[key];
@@ -161,7 +161,7 @@ function drawSettings() {
     box.append(...field("Translator", model("translator_model")));
   }
   box.append(...field("Assistant", model("assistant_model")));
-  $("chat").replaceChildren(box, el("p", {className: "small", textContent: "The settings stay fixed once you send the first prompt."}));
+  $("chat").replaceChildren(box, el("p", {className: "small", textContent: "Prices: roughly, in dollars per million tokens of input and output (thinking counts as output). The settings stay fixed once you send the first prompt."}));
   $("talk").replaceChildren(el("p", {className: "small", textContent: settings.rule === "direct"
     ? "Without a translator, the assistant gets your prompt itself. Its thinking will appear here."
     : "The discussion will appear here."}));

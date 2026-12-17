@@ -28,20 +28,21 @@ CHATS = HERE / "chats"
 RETRIES = 2  # when the connection breaks off during a reply
 # The window offers these and any other OpenRouter name. The stronger ones are meant for the translator, which is not the
 # model under test.
+# Rough prices in dollars per million tokens, input and output: OpenRouter's list on 26-12-17. Only for display.
 MODELS = {
-    "small": [
-        "deepseek/deepseek-v4-flash",
-        "deepseek/deepseek-v4.1-flash-1017",
-        "qwen/qwen4-35b-a3b",
-        "z-ai/glm-5.3-flash",
-    ],
-    "stronger": [
-        "google/gemini-4-hydrogen",
-        "openai/gpt-6.1-terra",
-        "anthropic/claude-sonnet-5.5",
-        "moonshotai/kimi-k3.1-pro",
-        "deepseek/deepseek-v4.1-flash-1214",
-    ],
+    "small": {
+        "deepseek/deepseek-v4-flash": (0.09, 0.18),
+        "deepseek/deepseek-v4.1-flash-1017": (0.045, 0.25),
+        "qwen/qwen4-35b-a3b": (0.02, 0.15),
+        "z-ai/glm-5.3-flash": (0.074, 0.24),
+    },
+    "stronger": {
+        "google/gemini-4-hydrogen": (1.5, 7.5),
+        "openai/gpt-6.1-terra": (1, 5),
+        "anthropic/claude-sonnet-5.5": (2, 10),
+        "moonshotai/kimi-k3.1-pro": (0.21, 8.1),
+        "deepseek/deepseek-v4.1-flash-1214": (0.034, 0.46),
+    },
 }
 
 
