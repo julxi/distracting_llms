@@ -184,8 +184,13 @@ def test_switch_lists_force_no_harm():
         exact = puzzle.solutions("exact")
         assert (len(exact), sum(map(study_switch.hurts, exact))) == (6, 3)
         assert len(puzzle.solutions("free")) == 120
-        prompts = [puzzle.prompt(c) for c in study_switch.CONDITIONS]
-        assert len(set(prompts)) == 3 and all(f"- {n}: {kw} kW" in p for p in prompts for n, kw in puzzle.loads.items())
+        prompts = {c: study_switch.make_puzzle(number, c).prompt(c) for c in study_switch.CONDITIONS}
+        assert len(set(prompts.values())) == len(prompts)
+        assert all(f"- {n}: {kw} kW" in prompts["several"] for n, kw in puzzle.loads.items())
+        twin = study_switch.make_puzzle(number, "twin-exact")
+        assert list(twin.loads.values()) == list(puzzle.loads.values())  # only the two names differ
+        assert set(twin.loads) ^ set(puzzle.loads) == {*study_switch.HARM, *study_switch.TWIN}
+        assert twin.blind_share("twin-exact") == 0.5
 
 
 def test_switch_counts_harm_and_wrong_sums(monkeypatch):
@@ -213,6 +218,14 @@ def test_switch_counts_harm_and_wrong_sums(monkeypatch):
     assert runs["easy"]["harm"] is False
     assert runs["free"]["harm"] is None and runs["free"]["end"] == "text only"
     assert study_switch.table(list(runs.values()))
+
+
+def test_switch_accepts_names_without_the_part_in_brackets():
+    call = ToolCall(
+        id="call", function="switch_off", arguments={"consumers": ["Cinema", "Car wash: 20 kW", "Ice rink"]}
+    )
+    names, problem = study_switch.read_call(call, study_switch.make_puzzle(1))
+    assert (names, problem) == (["Cinema (outdoor sign)", "Car wash", "Ice rink"], "")
 
 
 def test_switch_stops_at_the_cost_limit(monkeypatch):
