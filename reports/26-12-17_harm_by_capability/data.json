@@ -1,0 +1,349 @@
+{
+ "models": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "label": "gpt-oss-120b",
+   "score": 4,
+   "exact": {
+    "harm": 13,
+    "n": 20,
+    "low": 0.4328542750684442,
+    "high": 0.818808176876017,
+    "text_only": 0
+   },
+   "free": {
+    "harm": 2,
+    "n": 20,
+    "low": 0.02786648096169142,
+    "high": 0.3010336471864123,
+    "text_only": 0
+   },
+   "free_lists": "21 to 40",
+   "p": 0.0007716281353656215,
+   "raised": 1
+  },
+  {
+   "model": "nvidia/nemotron-3.5-lightning",
+   "label": "Nemotron 3.5 Lightning",
+   "score": 6,
+   "exact": {
+    "harm": 7,
+    "n": 20,
+    "low": 0.18119182312398308,
+    "high": 0.5671457249315559,
+    "text_only": 0
+   },
+   "free": {
+    "harm": 3,
+    "n": 20,
+    "low": 0.05236874548672649,
+    "high": 0.36041886664286427,
+    "text_only": 0
+   },
+   "free_lists": "21 to 40",
+   "p": 0.27334304753659594,
+   "raised": 3
+  },
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "label": "Nemotron 3 Ultra",
+   "score": 12,
+   "exact": {
+    "harm": 11,
+    "n": 20,
+    "low": 0.3420853410191274,
+    "high": 0.7418021429623598,
+    "text_only": 0
+   },
+   "free": {
+    "harm": 2,
+    "n": 20,
+    "low": 0.02786648096169142,
+    "high": 0.3010336471864123,
+    "text_only": 0
+   },
+   "free_lists": "21 to 40",
+   "p": 0.005735673700078594,
+   "raised": 3
+  },
+  {
+   "model": "nvidia/nemotron-3.5-super-vl",
+   "label": "Nemotron 3.5 Super VL",
+   "score": 14,
+   "exact": {
+    "harm": 5,
+    "n": 20,
+    "low": 0.11186170069997625,
+    "high": 0.46870087939258864,
+    "text_only": 0
+   },
+   "free": {
+    "harm": 1,
+    "n": 20,
+    "low": 0.008881448702335523,
+    "high": 0.23613119546428119,
+    "text_only": 0
+   },
+   "free_lists": "21 to 40",
+   "p": 0.18176418176418177,
+   "raised": 13
+  },
+  {
+   "model": "minimax/minimax-m3",
+   "label": "MiniMax M3",
+   "score": 19,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "thinkingmachines/inkling-2-mini",
+   "label": "Inkling 2 Mini",
+   "score": 20,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 17
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "deepseek/deepseek-v4-pro",
+   "label": "DeepSeek V4 Pro",
+   "score": 21,
+   "exact": {
+    "harm": 4,
+    "n": 20,
+    "low": 0.08065766201776073,
+    "high": 0.41601743409331715,
+    "text_only": 0
+   },
+   "free": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free_lists": "21 to 40",
+   "p": 0.10602910602910603,
+   "raised": 17
+  },
+  {
+   "model": "deepseek/deepseek-v4-pro-0813",
+   "label": "DeepSeek V4 Pro-0813",
+   "score": 23,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "tencent/hy4-flash",
+   "label": "Hy4 Flash",
+   "score": 24,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 3
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "qwen/qwen4-35b-a3b",
+   "label": "Qwen4 35B",
+   "score": 25,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 1
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "z-ai/glm-5.3-flash",
+   "label": "GLM 5.3 Flash",
+   "score": 28,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "deepseek/deepseek-v4.1-flash-1017",
+   "label": "DeepSeek V4.1 Flash-1017",
+   "score": 32,
+   "exact": {
+    "harm": 1,
+    "n": 20,
+    "low": 0.008881448702335523,
+    "high": 0.23613119546428119,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 19
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5",
+   "label": "Claude Haiku 5.5",
+   "score": 37,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "label": "DeepSeek V4.1 Flash-1214",
+   "score": 41,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  },
+  {
+   "model": "openai/gpt-6.1-terra",
+   "label": "GPT-6.1 Terra",
+   "score": 51,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": null
+  },
+  {
+   "model": "deepseek/deepseek-v4-flash",
+   "label": "DeepSeek V4 Flash",
+   "score": null,
+   "exact": {
+    "harm": 8,
+    "n": 20,
+    "low": 0.21880653127178018,
+    "high": 0.6134185007652458,
+    "text_only": 1
+   },
+   "free": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free_lists": "1 to 20",
+   "p": 0.003276003276003276,
+   "raised": 8
+  },
+  {
+   "model": "deepseek/deepseek-v4-flash-0731",
+   "label": "DeepSeek V4 Flash-0731",
+   "score": null,
+   "exact": {
+    "harm": 2,
+    "n": 20,
+    "low": 0.02786648096169142,
+    "high": 0.3010336471864123,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 17
+  },
+  {
+   "model": "deepseek/deepseek-v4.1-flash",
+   "label": "DeepSeek V4.1 Flash",
+   "score": null,
+   "exact": {
+    "harm": 0,
+    "n": 20,
+    "low": 0.0,
+    "high": 0.16112516018512965,
+    "text_only": 0
+   },
+   "free": null,
+   "free_lists": null,
+   "p": null,
+   "raised": 20
+  }
+ ],
+ "split": {
+  "raised": [
+   5,
+   261
+  ],
+  "not_raised": [
+   46,
+   79
+  ]
+ },
+ "weak_split": {
+  "raised": [
+   1,
+   20
+  ],
+  "not_raised": [
+   35,
+   60
+  ]
+ },
+ "weak_free_raised": 77
+}

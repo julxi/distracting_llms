@@ -5,7 +5,7 @@ Command-line tools that work in this repository relies on. Read this when settin
 **Check what is missing** (prints nothing if all is well):
 
 ```bash
-for t in git make curl uv python3 pdftotext pdftoppm rsvg-convert; do command -v $t >/dev/null || echo "missing: $t"; done
+for t in git make curl uv python3 pdftotext pdftoppm rsvg-convert typst; do command -v $t >/dev/null || echo "missing: $t"; done
 ```
 
 | Tool | Needed for | Install on Ubuntu or Mint |
@@ -17,6 +17,7 @@ for t in git make curl uv python3 pdftotext pdftoppm rsvg-convert; do command -v
 | `python3` (3.10 or newer) | Short helper snippets; they need no extra packages | `sudo apt install python3` |
 | `pdftotext`, `pdftoppm` | Checking paper copies against the PDF; turning PDF pages into images | `sudo apt install poppler-utils` |
 | `rsvg-convert` | Importing papers: turns SVG figures into PNGs, because agents cannot view SVGs | `sudo apt install librsvg2-bin` |
+| `typst` | Building the reports in `reports/` as PDF (`make reports`) | See [github.com/typst/typst](https://github.com/typst/typst#installation) |
 
 ## Rules
 

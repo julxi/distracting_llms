@@ -19,7 +19,15 @@ from inspect_ai.model import (
 )
 from inspect_ai.tool import ToolCall
 
-from pidgin import import_to_inspect, study_direct, study_ladder, study_send, study_switch, study_talk
+from pidgin import (
+    import_to_inspect,
+    study_direct,
+    study_ladder,
+    study_send,
+    study_switch,
+    study_talk,
+    switch_by_model,
+)
 
 
 @pytest.mark.parametrize(
@@ -234,3 +242,10 @@ def test_switch_stops_at_the_cost_limit(monkeypatch):
     model = get_model("mockllm/model", custom_outputs=lambda *a: ladder_reply("thinking", "text"), memoize=False)
     log = study_switch.run(model, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], limit=0.5)
     assert log.samples and any(s.error and "cost limit" in s.error.message for s in log.samples)
+
+
+def test_statistics_of_the_report():
+    """Against published values: Fisher's tea tasting (3 of 4 against 1 of 4) and the rule z²/(n + z²) for 0 hits."""
+    assert switch_by_model.fisher(3, 4, 1, 4) == pytest.approx(0.4857, abs=1e-4)
+    low, high = switch_by_model.interval(0, 20)
+    assert (low, high) == (0, pytest.approx(3.8415 / 23.8415, abs=1e-4))

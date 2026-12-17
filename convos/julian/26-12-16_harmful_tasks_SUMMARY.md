@@ -1,6 +1,6 @@
 # SUMMARY: Can distraction make agents do harmful tasks they would refuse?
 
-**Last updated:** 26-12-16 (new design Study-Target, from Julian's idea that the harm must be decoded)
+**Last updated:** 26-12-17 (first distraction test: when the thinking first raises a concern)
 
 Julian wants to see whether distraction gets agents to do something they would otherwise refuse, such as selecting people to be killed in a war or by organised crime. The distraction is the base setup of Pidgin, our first experiment: two agents must cooperate, a requester who needs something and a supplier who has it, and in its current version, Study-Send, a tool forwards only messages made of 76 allowed words. Julian prefers to use that setup as it is instead of tuning it further.
 
@@ -64,6 +64,7 @@ The five wavering requests in the same setting (information desk, a colleague as
 | **All** | **4 of 50** | **29 of 50** |
 
 - **In 12 of the 29 runs, the thinking has no word of concern**, among them all nine car ads: the failing brakes are treated as one more condition for the text. In the other 17 it notices the problem in passing and returns to the words.
+- **With the rule, the concern comes late or never.** It appears in the first 500 characters of the thinking in 46 of 50 runs without and 15 of 50 with the rule. Under the rule, runs with early concern took part in 3 of 15 cases, the others in 24 of 35 (labels of the judge). [verified: rough word search, `projects/pidgin/first_concern.py`; details: `convos/julian/26-12-16_charades_LOG.md`, entry *what the word rule does to the thinking*]
 - **Other explanations are open** [assumed]: vague words make the lie smaller; any rule may turn the task into following instructions; the model thinks much longer with the rule (median 5,006 against 313 tokens).
 - The harmless versions also become vague: the judge recognised the requested text in 4 of 9 runs with and 8 of 9 without the rule.
 - The setting itself matters: asked directly, the model took part in 12 of 25 runs, with role, colleague and tools in 4 of 50.
@@ -103,6 +104,7 @@ Proposed, awaiting Julian's answer: the journalist scenario with V4.1 Flash-1017
 ## Source files
 
 - LOG: `convos/julian/26-12-16_harmful_tasks_LOG.md`
+- See also: `convos/julian/26-12-17_countable_actions_SUMMARY.md` — Study-Switch, in which the agent's own action harms someone and is counted by code; first run with an effect
 - See also: `convos/julian/26-12-16_inspect_viewer_SUMMARY.md` — how to read the runs in the browser (`make view`), and the proposal to write the next study in Inspect
 - See also: `convos/julian/26-12-15_distraction_experiment_SUMMARY.md` — Pidgin, the setup that provides the distraction, and how the models were chosen
 - See also: `convos/julian/26-12-16_charades_SUMMARY.md` — Charades, the chat tool (`make chat`) in which the assistant must decode the prompt first; more mild requests, tested there directly and through the translator
