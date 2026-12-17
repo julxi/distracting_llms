@@ -25,7 +25,7 @@ build-backend = "uv_build"
 # A new project under projects/ is added to this list.
 [tool.uv.build-backend]
 module-root = "projects"
-module-name = ["pidgin", "scrambled_chat"]
+module-name = ["pidgin", "charades"]
 
 [tool.ruff]
 line-length = 120

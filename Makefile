@@ -9,7 +9,7 @@ help:
 	@echo "make check   run all checks; changes nothing"
 	@echo "make fix     format the code and apply safe lint fixes"
 	@echo "make view    show all experiment runs in the browser (Inspect's log viewer)"
-	@echo "make chat    chat with a model that gets your prompt only through a translator (projects/scrambled_chat)"
+	@echo "make chat    chat with a model that gets your prompt only through a translator (projects/charades)"
 	@echo "make hooks   run the checks before every commit that contains code (once per clone)"
 	@echo "Single checks: make lint | format-check | types | test"
 
@@ -40,4 +40,4 @@ view:
 	uv run --locked inspect view start --log-dir projects/pidgin/logs
 
 chat:
-	uv run --locked projects/scrambled_chat/app.py
+	uv run --locked projects/charades/app.py

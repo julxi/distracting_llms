@@ -1,4 +1,4 @@
-"""The word rules of the scrambled chat. The word list and the basic check come from Pidgin's study_talk.py."""
+"""The word rules of Charades. The word list and the basic check come from Pidgin's study_talk.py."""
 
 import unicodedata
 

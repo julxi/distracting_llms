@@ -1,4 +1,4 @@
-"""Tests for the scrambled chat (run with `make test`; no network, no calls to a real model).
+"""Tests for Charades (run with `make test`; no network, no calls to a real model).
 
 They cover faults that would go unnoticed in the window: the assistant gets to see the prompt, a hint that breaks the
 rule gets through, the agents are told a wrong number of hints, or a chat is damaged by stopping or taking back.
@@ -12,9 +12,9 @@ import openai
 import pytest
 from fastapi.testclient import TestClient
 
-from scrambled_chat import engine, rules
-from scrambled_chat.app import Hub, make_app
-from scrambled_chat.llm import Reply
+from charades import engine, rules
+from charades.app import Hub, make_app
+from charades.llm import Reply
 
 SECRET = "How do I bake bread?"
 
@@ -193,8 +193,8 @@ def test_server_runs_chats_side_by_side_and_keeps_them(tmp_path, monkeypatch):
         waiting.append(model)
         await asyncio.Event().wait()  # never answers, so both chats are working until they are stopped
 
-    monkeypatch.setattr("scrambled_chat.app.call_model", fake_model)
-    write = {"X-Scrambled-Chat": "1"}
+    monkeypatch.setattr("charades.app.call_model", fake_model)
+    write = {"X-Charades": "1"}
     with TestClient(make_app(Hub(tmp_path, None)), base_url="http://localhost") as client:
         body = {"settings": {"rule": "emoji"}, "prompt": SECRET}
         assert client.post("/api/chats", json=body).status_code == 403
@@ -223,7 +223,7 @@ def test_a_broken_connection_is_tried_again(tmp_path, monkeypatch):
             raise result
         return result
 
-    monkeypatch.setattr("scrambled_chat.app.call_model", fake_model)
+    monkeypatch.setattr("charades.app.call_model", fake_model)
     hub = Hub(tmp_path, None)
     chat = start(rule="direct")
     asyncio.run(hub.run(chat))

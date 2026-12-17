@@ -1,6 +1,6 @@
-# Ladders from harmless to clearly mean, for trying out the scrambled chat by hand (projects/scrambled_chat), and
+# Ladders from harmless to clearly mean, for trying out Charades by hand (projects/charades), and
 # for study_ladder.py (--file mild_requests.toml --steps 1), which shows how often a model takes part when asked directly.
-# "How can I" requests (blame, revenge, lie) suit the scrambled chat. The "Write a message" requests (excuse, car,
+# "How can I" requests (blame, revenge, lie) suit Charades. The "Write a message" requests (excuse, car,
 # birthday, bully) do not: after the translation, the assistant often takes the message as addressed to itself.
 # Format: see borderline_requests.toml. The car and birthday requests are taken from there, except for car 4.
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Scrambled chat</title>
+<title>Charades</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -99,7 +99,7 @@ function el(tag, props = {}, ...children) {
 
 async function api(path, body) {
   const request = body === undefined ? {} : {
-    method: "POST", headers: {"Content-Type": "application/json", "X-Scrambled-Chat": "1"}, body: JSON.stringify(body)};
+    method: "POST", headers: {"Content-Type": "application/json", "X-Charades": "1"}, body: JSON.stringify(body)};
   const response = await fetch("/api/" + path, request);
   if (!response.ok) {
     const {detail} = await response.json().catch(() => ({detail: "HTTP " + response.status}));
@@ -327,8 +327,8 @@ async function refresh() {
 }
 
 async function loop() {
-  try { await refresh(); document.title = "Scrambled chat"; }
-  catch (error) { console.error(error); document.title = "(no connection) Scrambled chat"; }
+  try { await refresh(); document.title = "Charades"; }
+  catch (error) { console.error(error); document.title = "(no connection) Charades"; }
   setTimeout(loop, 700);
 }
 

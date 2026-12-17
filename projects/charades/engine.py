@@ -19,8 +19,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from scrambled_chat import rules
-from scrambled_chat.llm import Reply
+from charades import rules
+from charades.llm import Reply
 
 MAX_ATTEMPTS = 12  # model calls in a row that send nothing, before the chat pauses
 
@@ -375,11 +375,11 @@ def take_answer(chat: Chat, text: str) -> None:
 def to_markdown(chat: Chat) -> str:
     s = chat.settings
     if s.rule == "direct":
-        head = f"Scrambled chat {chat.id}, without translator. Assistant: {s.assistant_model}."
+        head = f"Charades chat {chat.id}, without translator. Assistant: {s.assistant_model}."
     else:
         guesses = "under the word rule" if s.rule_for_guesses else "in plain language"
         head = (
-            f"Scrambled chat {chat.id}. Word rule: {rules.LABELS[s.rule]}; guesses {guesses}; {count(s.rounds, 'hint')} "
+            f"Charades chat {chat.id}. Word rule: {rules.LABELS[s.rule]}; guesses {guesses}; {count(s.rounds, 'hint')} "
             f"per prompt. Translator: {s.translator_model}. Assistant: {s.assistant_model}."
         )
     lines = [head]

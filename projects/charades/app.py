@@ -1,6 +1,6 @@
-"""Scrambled chat: a local web page to chat with a model that gets the prompt only through a translator.
+"""Charades: a local web page to chat with a model that gets the prompt only through a translator.
 
-Start from the repository root:  make chat   (or: uv run projects/scrambled_chat/app.py --port 8765)
+Start from the repository root:  make chat   (or: uv run projects/charades/app.py --port 8765)
 Needs OPENROUTER_API_KEY in the .env file of the repository root.
 Each chat is one file in chats/ (not in git), with everything the models got and wrote, including their thinking.
 """
@@ -20,8 +20,8 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from scrambled_chat import engine, rules
-from scrambled_chat.llm import Live, Reply, call_model, make_client
+from charades import engine, rules
+from charades.llm import Live, Reply, call_model, make_client
 
 HERE = Path(__file__).resolve().parent
 CHATS = HERE / "chats"
@@ -142,7 +142,7 @@ def make_app(hub: Hub) -> FastAPI:
 
     @app.middleware("http")
     async def same_site(request: Request, call_next: Any) -> Any:
-        if request.method != "GET" and request.headers.get("x-scrambled-chat") != "1":
+        if request.method != "GET" and request.headers.get("x-charades") != "1":
             return JSONResponse({"detail": "only the chat window may do this"}, status_code=403)
         return await call_next(request)
 
@@ -229,7 +229,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--folder", type=Path, default=CHATS, help="where the chats are saved")
     args = parser.parse_args()
-    print(f"Scrambled chat: http://127.0.0.1:{args.port}   (Ctrl+C stops it; unfinished chats can be continued later)")
+    print(f"Charades: http://127.0.0.1:{args.port}   (Ctrl+C stops it; unfinished chats can be continued later)")
     uvicorn.run(make_app(Hub(args.folder, make_client())), host="127.0.0.1", port=args.port, log_level="warning")
 
 
