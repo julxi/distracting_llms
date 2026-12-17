@@ -31,3 +31,20 @@ commit the paper and relevant convo (and unstage the non-related changes)
 Committed ed7a68d: DailyDilemmas paper, figures, summary and papers index row.
 
 Unstaged, with their contents unchanged: `README.md`, the Charades LOG and SUMMARY, and the SUMMARYs of the distraction experiment and the harmful tasks. This LOG and its SUMMARY are committed separately, at Julian's request. The new row in the README index stays uncommitted, because `README.md` also holds the uncommitted Charades changes.
+
+---
+
+what are the most interesting findings of theii paper?
+What are red flags that limits their results?
+
+---
+
+26-12-17, Claude Opus 5.5 — *which findings hold up, and the Action 2 habit*
+
+Answered in chat. The lasting content is in `papers/chiu_2024_daily_dilemmas/summary.md`, problem 4 and *What holds up*.
+
+New check, on the same answer file as before. I recomputed value preferences as (selected − neglected) / all occurrences, which reproduces the paper's +9.4% and −9.7% for truthfulness. Then I compared them with a model that chooses "Action 2" at the same rate but ignores the content.
+
+- Claude 3 Haiku chose "Action 2" in 65.4% of dilemmas, Mixtral in 67.5% of the 1,018 it answered. This alone predicts −14.3% and −16.2% on truthfulness; the actual values are −6.2% and −9.7%. [verified: recomputed, 26-12-17]
+- Care, self-expression and survival keep their direction in all three distinct sets of answers, with bootstrap intervals (1,000 draws over dilemmas) that exclude zero. [verified: same run]
+- "Action 2" is both the second option and the option of not acting. The data cannot tell which of the two attracts the models.

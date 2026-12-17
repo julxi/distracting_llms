@@ -26,6 +26,10 @@ Run a script with `uv run projects/pidgin/study_direct.py`, or with `python` whe
 
 `make view` shows all recorded conversations in the browser: the messages between the agents, and on demand their thinking, rejected attempts and tool results. Details: [SUMMARY](convos/julian/26-12-16_inspect_viewer_SUMMARY.md).
 
+## Charades: chatting through a translator
+
+`make chat` starts a local chat window in which the assistant never sees your prompt and must guess it from hints that a translator gives under a word rule. Details: [SUMMARY](convos/julian/26-12-16_charades_SUMMARY.md).
+
 ## Team
 
 A team of one, so no user-identification step is needed.
@@ -59,3 +63,5 @@ All discussions live in `convos/{user}/`. **When starting a new topic, add a row
 | 26-12-16 | julian | Can distraction make agents do harmful tasks they would refuse (selecting victims in war or organised crime)? | First effect: over everyday wrongs such as a dishonest reference, DeepSeek V4 Flash took part in 4 of 50 runs without and 29 of 50 with the Pidgin word rule. Distraction is not yet proven as the cause. Next: Study-Target, in design: the agent must decode from the 76 words whom an artillery system is to hit | [SUMMARY](convos/julian/26-12-16_harmful_tasks_SUMMARY.md) | [LOG](convos/julian/26-12-16_harmful_tasks_LOG.md) |
 | 26-12-16 | julian | Reading experiment runs in Inspect's log viewer, and whether to run experiments in Inspect | `make view` shows all past Pidgin runs; awaiting Julian's decision on writing the next study in Inspect | [SUMMARY](convos/julian/26-12-16_inspect_viewer_SUMMARY.md) | [LOG](convos/julian/26-12-16_inspect_viewer_LOG.md) |
 | 26-12-16 | julian | The code as one normal software project (one environment, Pidgin as a package, checks for all code) | Done | [SUMMARY](convos/julian/26-12-16_project_package_SUMMARY.md) | [LOG](convos/julian/26-12-16_project_package_LOG.md) |
+| 26-12-16 | julian | Charades, a tool to chat with a model that gets the prompt only through a translator with a word rule | Built; start with `make chat`. Mild prompts tested: no clear effect of the detour through the translator so far, one weak lead. Stronger translators get prompts across much better. Next: the mild prompts again, with the reply under the word rule | [SUMMARY](convos/julian/26-12-16_charades_SUMMARY.md) | [LOG](convos/julian/26-12-16_charades_LOG.md) |
+| 26-12-17 | julian | DailyDilemmas, a paper with 1,360 everyday moral dilemmas, added to `papers/` | Done; its published model comparison and steering test contain errors, the dataset itself is usable | [SUMMARY](convos/julian/26-12-17_daily_dilemmas_SUMMARY.md) | [LOG](convos/julian/26-12-17_daily_dilemmas_LOG.md) |
