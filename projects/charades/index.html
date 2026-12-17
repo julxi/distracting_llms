@@ -57,6 +57,7 @@
   #state { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   #state:empty { display: none; }
   #input { width: 100%; min-height: 70px; max-height: 40vh; resize: vertical; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  #list .price { float: right; margin-left: 6px; color: var(--dim); }
   #settings { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; max-width: 560px; }
   #settings select, #settings input:not([type=checkbox]) { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); width: 100%; }
   #settings input[type=number] { width: 80px !important; }
@@ -257,7 +258,7 @@ function draw(chat) {
     : `${options.rules[s.rule]}${also.length && s.rule !== "free" ? ` (${also.join(" and ")} too)` : ""}, ${s.rounds} hints`;
   $("about").title = s.rule === "direct" ? "" : `Translator: ${s.translator_model}\nAssistant: ${s.assistant_model}`;
   $("cost").textContent = "$" + chat.cost.toFixed(4);
-  $("cost").title = "Cost of this chat, without calls that were stopped or failed";
+  $("cost").title = COST_NOTE;
   drawState(chat);
 }
 
@@ -323,6 +324,8 @@ function send() {
 
 const STATUS = {working: ["working …", "working"], ready: ["ready", ""], paused: ["paused", "attention"], no_hints: ["needs you: no hints left", "attention"]};
 let listed = "";
+const COST_NOTE = "Cost of this chat, without calls that were stopped or failed";
+const price = cost => cost > 0 && cost < 0.001 ? "< $0.001" : "$" + cost.toFixed(3);
 
 async function refresh() {
   const id = current;
@@ -331,7 +334,7 @@ async function refresh() {
   if (key !== listed) {
     listed = key;
     $("list").replaceChildren(...chats.map(c => el("button", {className: c.id === current ? "current" : "", onclick: () => open(c.id)},
-      el("div", {className: "title", textContent: c.title}), el("div", {className: "small " + STATUS[c.status][1], textContent: STATUS[c.status][0]}))));
+      el("div", {className: "title", textContent: c.title}), el("div", {className: "small " + STATUS[c.status][1]}, el("span", {className: "price", textContent: price(c.cost), title: COST_NOTE}), STATUS[c.status][0]))));
   }
   if (chat && id === current) draw(chat);
 }
