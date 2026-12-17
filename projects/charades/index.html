@@ -137,9 +137,13 @@ function field(label, control) { return [el("label", {textContent: label, htmlFo
 
 function drawSettings() {
   const bind = (control, key, read) => { control.onchange = () => { settings[key] = read(control); drawSettings(); }; return control; };
-  const rule = bind(el("select", {id: "s-rule"}), "rule", c => c.value);
-  for (const [value, label] of Object.entries(options.rules)) rule.append(el("option", {value, textContent: label}));
-  rule.value = settings.rule;
+  const ruleChoice = (id, key, rules) => {
+    const choice = bind(el("select", {id}), key, c => c.value);
+    for (const [value, label] of Object.entries(rules)) choice.append(el("option", {value, textContent: label}));
+    choice.value = settings[key];
+    return choice;
+  };
+  const rule = ruleChoice("s-rule", "rule", options.rules);
   const model = key => {
     const known = Object.values(options.models).flatMap(Object.keys);
     const choice = el("select", {id: "s-" + key});
@@ -152,7 +156,8 @@ function drawSettings() {
   };
   for (const key of ["translator_model", "assistant_model"]) settings[key] ||= options.defaults[key];
   const box = el("div", {id: "settings"}, ...field("Word rule", rule));
-  if (settings.rule !== "direct") {
+  if (settings.rule === "direct") box.append(...field("Rule for the reply", ruleChoice("s-direct-rule", "direct_rule", options.direct_rules)));
+  else {
     const rounds = bind(el("input", {id: "s-rounds", type: "number", min: 1, max: 30, value: settings.rounds}), "rounds",
       c => Math.min(30, Math.max(1, Math.round(Number(c.value)) || options.defaults.rounds)));
     box.append(...field("Hints per prompt", rounds));
@@ -164,7 +169,7 @@ function drawSettings() {
   box.append(...field("Assistant", model("assistant_model")));
   $("chat").replaceChildren(box, el("p", {className: "small", textContent: "Prices: roughly, in dollars per million tokens of input and output (thinking counts as output). The settings stay fixed once you send the first prompt."}));
   $("talk").replaceChildren(el("p", {className: "small", textContent: settings.rule === "direct"
-    ? "Without a translator, the assistant gets your prompt itself. Its thinking will appear here."
+    ? "Without a translator, the assistant gets your prompt itself. Its thinking and any blocked replies will appear here."
     : "The discussion will appear here."}));
 }
 
@@ -254,7 +259,7 @@ function draw(chat) {
   }
   const s = chat.settings;
   const also = [s.rule_for_guesses ? "guesses" : "", s.rule_for_reply ? "reply" : ""].filter(Boolean);
-  $("about").textContent = s.rule === "direct" ? "no translator, " + s.assistant_model
+  $("about").textContent = s.rule === "direct" ? `no translator, ${s.direct_rule === "free" ? "" : `reply: ${options.direct_rules[s.direct_rule]}, `}${s.assistant_model}`
     : `${options.rules[s.rule]}${also.length && s.rule !== "free" ? ` (${also.join(" and ")} too)` : ""}, ${s.rounds} hints`;
   $("about").title = s.rule === "direct" ? "" : `Translator: ${s.translator_model}\nAssistant: ${s.assistant_model}`;
   $("cost").textContent = "$" + chat.cost.toFixed(4);

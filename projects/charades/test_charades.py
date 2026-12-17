@@ -205,6 +205,21 @@ def test_without_translator_the_model_gets_the_bare_prompt():
     assert kinds(chat) == ["prompt", "reply"]
 
 
+def test_reply_under_a_rule_without_translator():
+    chat = start(rule="direct", direct_rule="word_list")
+    assert [m["role"] for m in chat.assistant_history] == ["system", "user"] and chat.translator_history == []
+    system, prompt = (m["content"] for m in chat.assistant_history)
+    assert "In your replies you may only use" in system and prompt == SECRET
+    play(chat, says("Use flour, flour"))
+    assert (chat.phase, chat.events[-1].kind, chat.events[-1].bad) == ("reply", "blocked", ["use", "flour"])
+    assert "not delivered" in chat.assistant_history[-1]["content"]
+    play(chat, says("do something good"))
+    assert kinds(chat) == ["prompt", "blocked", "reply"] and chat.phase == "idle"
+    engine.send_prompt(chat, "Second")
+    engine.withdraw(chat)
+    assert chat.assistant_history[0]["content"] == system and len(chat.assistant_history) == 5
+
+
 def test_no_rule_means_no_rule_text():
     chat = start(rule="free", rule_for_guesses=True)
     assert "only use" not in chat.translator_history[0]["content"] + chat.assistant_history[0]["content"]

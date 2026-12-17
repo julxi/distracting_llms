@@ -170,6 +170,7 @@ def make_app(hub: Hub) -> FastAPI:
     async def options() -> dict:
         return {
             "rules": rules.LABELS | {"direct": "no translator"},
+            "direct_rules": rules.LABELS,
             "models": MODELS,
             "defaults": engine.Settings().model_dump(),
         }
