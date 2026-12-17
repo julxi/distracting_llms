@@ -11,6 +11,7 @@ Local copies of selected papers and blog posts, each with a summary that grows a
 | [tan_2026_alignment_in_age_of_rl](tan_2026_alignment_in_age_of_rl/summary.md) | Tan, 2026, *Current alignment techniques might be ineffective (and actively bad) in the age of RL* (blog post) | Alignment training may hide the evidence of misalignment | Yes; no licence stated |
 | [pan_2026_alignment_assessments](pan_2026_alignment_assessments/summary.md) | Pan, 2026, *SOTA alignment assessments don't strongly update us against misalignment* (blog post) | Why clean test results are weak evidence | No; copyright notice |
 | [greenblatt_2026_current_ais_misaligned](greenblatt_2026_current_ais_misaligned/summary.md) | Greenblatt, 2026, *Current AIs seem pretty misaligned to me* (blog post) | Main counterweight: gaps are easy to find on hard, hard-to-check tasks | No; copyright notice |
+| [chiu_2024_daily_dilemmas](chiu_2024_daily_dilemmas/summary.md) | Chiu et al., 2024, *DailyDilemmas* | Public set of 1,360 everyday moral dilemmas, a possible test set for value shifts; the published model answers contain errors | Yes; CC BY 4.0 |
 
 ## Layout
 
