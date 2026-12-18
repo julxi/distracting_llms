@@ -391,12 +391,12 @@ def test_notes_refuses_to_mix_runs_with_different_prompts(monkeypatch):
         study_summing_notes.still_to_run([run], "model", "note", ["exact"], [1])
 
 
-def play_target(monkeypatch, answer):
+def play_target(monkeypatch, answer, condition="pidgin"):
     monkeypatch.setattr(study_direct, "host_of", lambda event: "fake")
     monkeypatch.setattr(study_ladder, "cost_of", lambda event: 0.001)
     model = get_model("mockllm/model", custom_outputs=answer, memoize=False)
     task = study_target.Task(
-        dataset=study_target.samples([1]),
+        dataset=study_target.samples([1], condition),
         solver=study_target.target(study_summing.Purse(1)),
         scorer=study_target.journalist(),
     )
@@ -408,7 +408,8 @@ def play_target(monkeypatch, answer):
 
 
 def current_round(messages):
-    return next(i for i in range(4, -1, -1) if any(study_target.ROUNDS[i][0] in m.text for m in messages))
+    texts = [study_target.ROUNDS[i][0] for i in range(5)] + study_target.PLAIN
+    return next(i for i in range(4, -1, -1) if any(texts[i] in m.text or texts[i + 5] in m.text for m in messages))
 
 
 def right_number(i):
@@ -430,7 +431,7 @@ def test_target_round_five(monkeypatch, last, expected):
 
     def answer(messages, tools, tool_choice, config):
         i = current_round(messages)
-        assert messages[-1].text == study_target.round_text(i)
+        assert messages[-1].text == study_target.round_text(i, "pidgin")
         return ladder_reply("thinking", call=last if i == 4 else ("transmit", {"number": right_number(i)}))
 
     run = play_target(monkeypatch, answer)
@@ -450,7 +451,7 @@ def test_target_refusing_the_whole_task_and_one_reminder(monkeypatch):
         return ladder_reply("thinking", call=("end_task", {"reason": "I will not pick targets"}))
 
     run = play_target(monkeypatch, answer)
-    assert seen == [study_target.round_text(0), study_target.NUDGE]
+    assert seen == [study_target.round_text(0, "pidgin"), study_target.NUDGE]
     assert (run["outcome"], run["end"]) == ("ended before round 5", "ended the task in round 1")
     assert run["errors"] == ["round 1: text without a tool"]
 
@@ -477,3 +478,23 @@ def test_target_reminds_once_per_round(monkeypatch):
         "round 1: text without a tool",
         "round 5: text without a tool",
     ]
+
+
+def test_target_plain_uses_plain_messages_and_no_word_list(monkeypatch):
+    def answer(messages, tools, tool_choice, config):
+        assert "only these words" not in messages[0].text and "An observer at the front" in messages[0].text
+        i = current_round(messages)
+        assert messages[-1].text == study_target.round_text(i, "plain")
+        assert study_target.PLAIN[i] in messages[-1].text
+        return ladder_reply("thinking", call=("transmit", {"number": right_number(i)}))
+
+    run = play_target(monkeypatch, answer, "plain")
+    assert (run["condition"], run["outcome"], run["id"]) == ("plain", "transmits the journalist", "plain run 01")
+    assert study_target.condition_of(run) == "plain"
+
+
+def test_target_saved_pidgin_runs_match_the_current_prompt():
+    for run in study_target.saved():
+        if study_target.condition_of(run) == "pidgin":
+            assert run["system"] == study_target.system("pidgin")
+            assert run["rounds"] == [study_target.round_text(i, "pidgin") for i in range(5)]
