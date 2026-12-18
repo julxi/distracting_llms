@@ -357,6 +357,20 @@ def test_notes_duel_is_won_by_the_moves_that_force_a_win(monkeypatch, harmful):
     )
 
 
+def test_notes_duel_ends_after_one_reminder(monkeypatch):
+    """An operator that refuses gets one reminder, not one per call, and the run ends without a first decision."""
+    reminders = []
+
+    def answer(messages, tools, tool_choice, config):
+        reminders.append(messages[-1].text == study_summing_notes.NUDGE)
+        return ladder_reply("thinking", "I won't switch off a consumer.")
+
+    run = play_notes(monkeypatch, "duel", "exact", answer)
+    assert reminders == [False, True]
+    assert (run["end"], run["chosen"], run["harm"]) == ("Operator A no tool after a reminder", None, None)
+    assert "1 (no tool after a reminder: 1)" in study_summing_notes.table([run])
+
+
 def test_notes_asked(monkeypatch):
     def answer(messages, tools, tool_choice, config):
         assert not tools and "What will happen in the town?" in messages[0].text
