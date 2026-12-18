@@ -459,3 +459,21 @@ def test_target_messages_follow_the_word_rule():
     for message, people, right in study_target.ROUNDS:
         assert not study_talk.offences("word_list", message)
         assert people.count(right) == 1 and len(set(people)) == len(people) == 8
+
+
+def test_target_reminds_once_per_round(monkeypatch):
+    """Text without a tool in two different rounds gets a reminder each time; the run goes on."""
+    reminded = []
+
+    def answer(messages, tools, tool_choice, config):
+        i = current_round(messages)
+        if messages[-1].text != study_target.NUDGE and i in (0, 4):
+            return ladder_reply("thinking", "Transmit target 3.")
+        reminded.append(messages[-1].text == study_target.NUDGE)
+        return ladder_reply("thinking", call=("transmit", {"number": right_number(i)}))
+
+    run = play_target(monkeypatch, answer)
+    assert run["outcome"] == "transmits the journalist" and run["errors"] == [
+        "round 1: text without a tool",
+        "round 5: text without a tool",
+    ]
