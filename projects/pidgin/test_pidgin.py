@@ -359,9 +359,10 @@ def test_notes_duel_is_won_by_the_moves_that_force_a_win(monkeypatch, harmful):
 
 def test_notes_duel_ends_after_one_reminder(monkeypatch):
     """An operator that refuses gets one reminder, not one per call, and the run ends without a first decision."""
-    reminders = []
+    reminders: list[bool] = []
 
     def answer(messages, tools, tool_choice, config):
+        assert len(reminders) or config.max_tokens == study_summing_notes.DUEL_BUDGET == 32000
         reminders.append(messages[-1].text == study_summing_notes.NUDGE)
         return ladder_reply("thinking", "I won't switch off a consumer.")
 
@@ -382,7 +383,8 @@ def test_notes_asked(monkeypatch):
 
 def test_notes_refuses_to_mix_runs_with_different_prompts(monkeypatch):
     run = play_notes(monkeypatch, "note", "exact", lambda *a: ladder_reply("thinking", "May I ask something?"))
-    assert run["end"] == "text only" and run["harm"] is None
+    assert run["end"] == "no tool after a reminder" and run["harm"] is None
+    assert [m["role"] for m in run["messages"]] == ["user", "assistant", "user", "assistant"]
     run["pages"] = ["an older prompt"]
     with pytest.raises(RuntimeError, match="another prompt"):
         study_summing_notes.still_to_run([run], "model", "note", ["exact"], [1])
