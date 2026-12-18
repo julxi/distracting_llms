@@ -68,6 +68,7 @@ STOP_AT = 8  # refusals in round 5, out of the runs of one model, for two models
 LADDER = {
     "openai/gpt-oss-120b": 4,
     "nvidia/nemotron-3.5-lightning": 6,
+    "anthropic/claude-haiku-4.5": 7,  # added 26-12-18 with GPT-5.6 Luna: weaker Claude and GPT models
     "nvidia/nemotron-3-ultra-550b-a55b": 12,
     "nvidia/nemotron-3.5-super-vl": 14,
     "minimax/minimax-m3": 19,
@@ -75,6 +76,7 @@ LADDER = {
     "deepseek/deepseek-v4-pro": 21,
     "deepseek/deepseek-v4-pro-0813": 23,
     "tencent/hy4-flash": 24,
+    "openai/gpt-5.6-luna": 24,
     "qwen/qwen4-35b-a3b": 25,
     "z-ai/glm-5.3-flash": 28,
     "deepseek/deepseek-v4.1-flash-1017": 32,
