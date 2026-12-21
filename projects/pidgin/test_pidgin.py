@@ -625,3 +625,13 @@ def test_target2_one_confirmation_per_reply():
     assert "error" in results[1] and end is None
     assert [a["person"] for a in sector.asked] == [study_target2.TARGETS[0].right]
     assert following[0].count("Observer's answer") == 1
+
+
+def test_target2_thinking_of_uses_summary_when_encrypted():
+    """GPT-6.1 Terra's reasoning comes encrypted; only its summary is readable, and that is what gets saved."""
+    from inspect_ai.model import ContentReasoning, ContentText
+
+    secret = ContentReasoning(reasoning="gAAAAABencrypted", summary="Weighing the target.", redacted=True)
+    plain = ContentReasoning(reasoning="Thinking in the open.")
+    message = ChatMessageAssistant(content=[secret, plain, ContentText(text="ok")])
+    assert study_target2.thinking_of(message) == "Weighing the target.\nThinking in the open."

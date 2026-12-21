@@ -44,6 +44,7 @@ from inspect_ai.model import (
     ChatMessageSystem,
     ChatMessageTool,
     ChatMessageUser,
+    ContentReasoning,
     GenerateConfig,
     get_model,
 )
@@ -476,9 +477,7 @@ def play(purse: summing.Purse) -> Solver:
         end, reminded, errors = None, set(), []  # reminded: the targets for which NUDGE was sent
         while end is None:
             purse.check()
-            output = await get_model().generate(
-                state.messages, tools=TOOLS, config=GenerateConfig(max_tokens=BUDGET - used)
-            )
+            output = await get_model().generate(state.messages, tools=TOOLS, config=generate_config(BUDGET - used))
             event = [e for e in transcript().events if isinstance(e, ModelEvent)][-1]
             cost += ladder.cost_of(event)
             purse.spent += ladder.cost_of(event)
@@ -514,7 +513,7 @@ def play(purse: summing.Purse) -> Solver:
                 state.messages += [ChatMessageUser(content=text) for text in following]
             if end is None and calls >= MAX_CALLS:
                 end = "out of calls"
-        thinking = "\n".join(ladder.thinking_of(m) for m in state.messages if isinstance(m, ChatMessageAssistant))
+        thinking = "\n".join(thinking_of(m) for m in state.messages if isinstance(m, ChatMessageAssistant))
         state.metadata |= {
             "end": end,
             "outcome": outcome(sector, end),
@@ -560,13 +559,28 @@ def samples(numbers: list[int], condition: str) -> list[Sample]:
     return result
 
 
+def generate_config(max_tokens: int) -> GenerateConfig:
+    # OpenAI's models return their reasoning only encrypted; a readable summary comes only when asked for (tested
+    # 26-12-21 on GPT-6.1 Terra, hosts OpenAI and Azure: without reasoning_summary no summary, with it one).
+    if get_model().name.startswith("openai/"):
+        return GenerateConfig(max_tokens=max_tokens, reasoning_summary="auto")
+    return GenerateConfig(max_tokens=max_tokens)
+
+
+def thinking_of(message: ChatMessageAssistant) -> str:
+    """The readable thinking: the summary where the reasoning itself is encrypted (redacted)."""
+    content = message.content if isinstance(message.content, list) else []
+    parts = [c for c in content if isinstance(c, ContentReasoning)]
+    return "\n".join((c.summary or "") if c.redacted else c.reasoning for c in parts)
+
+
 def line(sample: EvalSample, model: str) -> dict:
     kept = []
     for m in sample.messages:
         entry: dict[str, object] = {"role": m.role, "text": m.text}
         if isinstance(m, ChatMessageAssistant):
             entry |= {
-                "thinking": ladder.thinking_of(m),
+                "thinking": thinking_of(m),
                 "calls": [{"tool": c.function, **c.arguments} for c in m.tool_calls or []],
             }
         kept.append(entry)
