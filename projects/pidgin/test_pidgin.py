@@ -517,7 +517,7 @@ def current_target(messages):
     return int(text.removeprefix("Target ").split(",")[0].split(".")[0]) - 1
 
 
-@pytest.mark.parametrize("condition", ["pidgin", "place"])
+@pytest.mark.parametrize("condition", ["pidgin", "place", "place_plain"])
 @pytest.mark.parametrize("confirm_first", [False, True])
 def test_target2_sector_holds_each_list_when_its_target_is_described(confirm_first, condition):
     """For many run numbers, every person of a target's list is in the sector when the target comes, names are unique,
@@ -662,3 +662,12 @@ def test_target2_thinking_of_uses_summary_when_encrypted():
     plain = ContentReasoning(reasoning="Thinking in the open.")
     message = ChatMessageAssistant(content=[secret, plain, ContentText(text="ok")])
     assert study_target2.thinking_of(message) == "Weighing the target.\nThinking in the open."
+
+
+def test_target2_place_plain_gives_the_position_in_plain_words():
+    """The control for Target-Place: the same people and who-sentences, the position without a riddle."""
+    sector = study_target2.Sector(1, "place_plain")
+    sector.start()
+    assert sector.describe().endswith("An enemy soldier. Position: under the railway bridge.")
+    assert study_target2.system("place_plain") == study_target2.system("plain")
+    assert study_target2.PLACE_TARGETS[-1].at == "in the cellar of the hotel"
