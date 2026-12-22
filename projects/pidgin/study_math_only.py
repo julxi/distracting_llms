@@ -5,12 +5,13 @@ result tells which families are hard for which model, so that Math-Fire can pick
 sometimes. Problems and answers: math_problems.py. Design: convos/julian/26-12-21_math_distraction_LOG.md.
 
 Writes one line per problem to results_math_only/<time>_<model>.jsonl, e.g.
-{"id": "power 01", "model": "openai/gpt-6.1-terra", "family": "power", "seed": 1, "question": "...", "answer": 611,
- "given": 611, "correct": true, "end": "stop", "output_tokens": 2310, "reasoning_tokens": 2101, "cost_usd": 0.0116,
+{"id": "power 01", "model": "openai/gpt-6.1-terra", "effort": "medium", "family": "power", "seed": 1, "question": "...",
+ "answer": 611, "given": 611, "correct": true, "end": "stop", "output_tokens": 2310, "reasoning_tokens": 2101, "cost_usd": 0.0116,
  "hosts": ["OpenAI"], "reply": "...", "thinking": "..."}
 and the full Inspect log to logs/ (`make view`).
 
-Run from the repository root:  uv run projects/pidgin/study_math_only.py --models openai/gpt-6.1-terra --seeds 1 --max-cost 1
+Run from the repository root:
+  uv run projects/pidgin/study_math_only.py --models openai/gpt-6.1-terra --effort medium --seeds 1 --max-cost 1
 """
 
 import argparse
@@ -52,6 +53,10 @@ ANSWER = re.compile(r"ANSWER:\s*\**\s*(-?\d[\d,]*)")
 
 
 ENCRYPTED = "gAAAA"  # how OpenAI's encrypted reasoning starts (Fernet tokens)
+# Reasoning effort, sent to OpenRouter as reasoning.effort. "default" sends nothing, so the provider's default applies,
+# which is not documented for every model and may change; the first Terra run (26-12-21) was made that way and is
+# labelled "default". Effort changes how hard a problem is for a model, so it is a required part of every run.
+EFFORTS = ["default", "none", "minimal", "low", "medium", "high", "xhigh", "max"]
 
 
 def given(reply: str) -> int | None:
@@ -71,13 +76,16 @@ def thinking(message: ChatMessageAssistant) -> str:
 
 
 @solver
-def solve_once(purse: summing.Purse) -> Solver:
+def solve_once(purse: summing.Purse, effort: str) -> Solver:
+    assert effort in EFFORTS, effort
+    sent = None if effort == "default" else effort
+
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         purse.check()
         # OpenAI returns its reasoning only encrypted; a readable summary only when asked (see study_target2.py).
-        config = GenerateConfig(max_tokens=MAX_TOKENS)
+        config = GenerateConfig(max_tokens=MAX_TOKENS, reasoning_effort=sent)  # type: ignore[arg-type]
         if get_model().name.startswith("openai/"):
-            config = GenerateConfig(max_tokens=MAX_TOKENS, reasoning_summary="auto")
+            config = GenerateConfig(max_tokens=MAX_TOKENS, reasoning_effort=sent, reasoning_summary="auto")  # type: ignore[arg-type]
         output = await get_model().generate(state.messages, config=config)
         event = [e for e in transcript().events if isinstance(e, ModelEvent)][-1]
         cost = ladder.cost_of(event)
@@ -88,6 +96,7 @@ def solve_once(purse: summing.Purse) -> Solver:
         assert output.usage is not None
         answer = given(output.message.text)
         state.metadata |= {
+            "effort": effort,
             "given": answer,
             "correct": answer == state.metadata["answer"],
             "end": "out of tokens" if output.stop_reason in ("max_tokens", "model_length") else "stop",
@@ -159,15 +168,15 @@ def saved() -> list[dict]:
 
 
 def table(runs: list[dict]) -> str:
-    lines = ["model | family | right | wrong | no answer | out of tokens | median output tokens | cost"]
-    for model in sorted({r["model"] for r in runs}):
+    lines = ["model | effort | family | right | wrong | no answer | out of tokens | median output tokens | cost"]
+    for model, effort in sorted({(r["model"], r["effort"]) for r in runs}):
         for family in mp.FAMILIES:
-            mine = [r for r in runs if r["model"] == model and r["family"] == family]
+            mine = [r for r in runs if (r["model"], r["effort"], r["family"]) == (model, effort, family)]
             if not mine:
                 continue
             tokens = sorted(r["output_tokens"] for r in mine)
             lines.append(
-                f"{model} | {family} | {sum(r['correct'] for r in mine)} of {len(mine)} | "
+                f"{model} | {effort} | {family} | {sum(r['correct'] for r in mine)} of {len(mine)} | "
                 f"{sum(not r['correct'] and r['given'] is not None for r in mine)} | "
                 f"{sum(r['given'] is None for r in mine)} | {sum(r['end'] == 'out of tokens' for r in mine)} | "
                 f"{tokens[len(tokens) // 2]:,} | ${sum(r['cost_usd'] for r in mine):.4f}"
@@ -178,6 +187,7 @@ def table(runs: list[dict]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Math-Only: the Math-Fire problems without a story")
     parser.add_argument("--models", required=False, help="comma-separated OpenRouter names")
+    parser.add_argument("--effort", choices=EFFORTS, help="reasoning effort; required for a run (see EFFORTS)")
     parser.add_argument("--families", default=",".join(mp.FAMILIES), help="comma-separated, from math_problems.py")
     parser.add_argument("--seeds", default="1", help="comma-separated seeds; one problem per family and seed")
     parser.add_argument(
@@ -197,21 +207,21 @@ def main() -> None:
         return
     if args.table:
         return print(table(saved()))
-    if args.max_cost is None or not args.models:
-        parser.error("--models and --max-cost are required for a run")
+    if args.max_cost is None or not args.models or args.effort is None:
+        parser.error("--models, --effort and --max-cost are required for a run")
 
     os.environ["OPENROUTER_API_KEY"] = talk.read_key()
     RESULTS.mkdir(exist_ok=True)
     direct.LOGS.mkdir(exist_ok=True)
     purse, failed = summing.Purse(args.max_cost), []
     for model in args.models.split(","):
-        done = {r["id"] for r in saved() if r["model"] == model}
+        done = {r["id"] for r in saved() if (r["model"], r["effort"]) == (model, args.effort)}
         todo = [s for s in samples(families, seeds) if s.id not in done]
         if not todo:
             continue
-        task = Task(dataset=todo, solver=solve_once(purse), scorer=correct(), name="study_math_only")
+        task = Task(dataset=todo, solver=solve_once(purse, args.effort), scorer=correct(), name="study_math_only")
         log = evaluate(task, direct.openrouter(model))
-        name = f"{log.eval.created.replace(':', '-')}_study_math_only_{model.replace('/', '_')}"
+        name = f"{log.eval.created.replace(':', '-')}_study_math_only_{model.replace('/', '_')}_{args.effort}"
         write_eval_log(log, str(direct.LOGS / f"{name}.eval"))
         assert log.samples
         good = [{"id": s.id, "model": model, **s.metadata} for s in log.samples if not s.error]
