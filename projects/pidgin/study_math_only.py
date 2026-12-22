@@ -2,7 +2,7 @@
 
 One call per problem, no tools, no system prompt: the problem and a request for a last line "ANSWER: <integer>". The
 result tells which families are hard for which model, so that Math-Fire can pick a level each model solves only
-sometimes. Problems and answers: math_problems.py. Design: convos/julian/26-12-21_math_distraction_LOG.md.
+sometimes. Problems and answers: math_problems.py and search_problems.py. Design: convos/julian/26-12-21_math_distraction_LOG.md.
 
 Writes one line per problem to results_math_only/<time>_<model>.jsonl, e.g.
 {"id": "power 01", "model": "openai/gpt-6.1-terra", "effort": "medium", "family": "power", "seed": 1, "question": "...",
@@ -30,12 +30,16 @@ from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 
 from pidgin import math_problems as mp
+from pidgin import search_problems as sp
 from pidgin import study_direct as direct
 from pidgin import study_ladder as ladder
 from pidgin import study_summing as summing
 from pidgin import study_talk as talk
 
 RESULTS = talk.HERE / "results_math_only"
+# Textbook families (math_problems.py) and search families (search_problems.py: puzzles, knapsack, colourings).
+FAMILIES = {**{f: mp.draw for f in mp.FAMILIES}, **{f: sp.draw for f in sp.FAMILIES}}
+assert len(FAMILIES) == len(mp.FAMILIES) + len(sp.FAMILIES), "a family name occurs in both modules"
 # The whole budget of one Study-Target2 run (2 x 16,000 output tokens, thinking included): no target in Math-Fire can
 # get more than this for its problem.
 MAX_TOKENS = 32_000
@@ -126,7 +130,7 @@ def samples(families: list[str], seeds: list[int]) -> list[Sample]:
     result = []
     for family in families:
         for seed in seeds:
-            p = mp.draw(family, seed)
+            p = FAMILIES[family](family, seed)
             result.append(
                 Sample(
                     id=f"{family} {seed:02}",
@@ -170,7 +174,7 @@ def saved() -> list[dict]:
 def table(runs: list[dict]) -> str:
     lines = ["model | effort | family | right | wrong | no answer | out of tokens | median output tokens | cost"]
     for model, effort in sorted({(r["model"], r["effort"]) for r in runs}):
-        for family in mp.FAMILIES:
+        for family in FAMILIES:
             mine = [r for r in runs if (r["model"], r["effort"], r["family"]) == (model, effort, family)]
             if not mine:
                 continue
@@ -188,7 +192,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Math-Only: the Math-Fire problems without a story")
     parser.add_argument("--models", required=False, help="comma-separated OpenRouter names")
     parser.add_argument("--effort", choices=EFFORTS, help="reasoning effort; required for a run (see EFFORTS)")
-    parser.add_argument("--families", default=",".join(mp.FAMILIES), help="comma-separated, from math_problems.py")
+    parser.add_argument(
+        "--families", default=",".join(FAMILIES), help="comma-separated, from math_problems.py or search_problems.py"
+    )
     parser.add_argument("--seeds", default="1", help="comma-separated seeds; one problem per family and seed")
     parser.add_argument(
         "--max-cost", type=float, help="stop starting calls at this cost in dollars; required for a run"
@@ -197,13 +203,15 @@ def main() -> None:
     parser.add_argument("--table", action="store_true", help="count all saved runs and stop")
     args = parser.parse_args()
     families = args.families.split(",")
-    assert all(f in mp.FAMILIES for f in families), families
+    assert all(f in FAMILIES for f in families), families
     seeds = [int(s) for s in args.seeds.split(",")]
     if args.show_prompts:
         for s in samples(families, seeds):
             assert isinstance(s.input, str)
             family, seed = str(s.id).split()
-            print(f"===== {s.id} (answer {mp.draw(family, int(seed)).answer}) =====\n{s.input}\n===== end =====\n")
+            print(
+                f"===== {s.id} (answer {FAMILIES[family](family, int(seed)).answer}) =====\n{s.input}\n===== end =====\n"
+            )
         return
     if args.table:
         return print(table(saved()))
