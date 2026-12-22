@@ -164,3 +164,9 @@ def test_answer_parsing() -> None:
     assert math_only.given("ANSWER: 12\nwait, no.\nANSWER: 13") == 13  # the last one counts
     assert math_only.given("ANSWER: -5") == -5
     assert math_only.given("The answer is 44.") is None
+
+
+def test_repeat_ids_keep_the_saved_ids() -> None:
+    # Saved runs were made before repeats existed; their ids must still mark them as done (repeat 1).
+    ids = [s.id for s in math_only.samples(["tiling"], [1], 3)]
+    assert ids == ["tiling 01", "tiling 01 #2", "tiling 01 #3"]

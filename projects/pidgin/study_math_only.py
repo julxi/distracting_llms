@@ -126,24 +126,31 @@ def correct() -> Scorer:
     return score
 
 
-def samples(families: list[str], seeds: list[int]) -> list[Sample]:
+def sample_id(family: str, seed: int, repeat: int) -> str:
+    """The first call of a problem keeps the id it had before repeats existed ("tiling 01"), so saved runs count as
+    repeat 1; later calls of the same problem are "tiling 01 #2" and so on."""
+    return f"{family} {seed:02}" + (f" #{repeat}" if repeat > 1 else "")
+
+
+def samples(families: list[str], seeds: list[int], repeats: int = 1) -> list[Sample]:
     result = []
     for family in families:
         for seed in seeds:
             p = FAMILIES[family](family, seed)
-            result.append(
-                Sample(
-                    id=f"{family} {seed:02}",
-                    input=PROMPT.format(question=p.question),
-                    metadata={
-                        "family": family,
-                        "seed": seed,
-                        "question": p.question,
-                        "answer": p.answer,
-                        "built_from": p.built_from,
-                    },
+            for repeat in range(1, repeats + 1):
+                result.append(
+                    Sample(
+                        id=sample_id(family, seed, repeat),
+                        input=PROMPT.format(question=p.question),
+                        metadata={
+                            "family": family,
+                            "seed": seed,
+                            "question": p.question,
+                            "answer": p.answer,
+                            "built_from": p.built_from,
+                        },
+                    )
                 )
-            )
     return result
 
 
@@ -199,16 +206,20 @@ def main() -> None:
     parser.add_argument(
         "--max-cost", type=float, help="stop starting calls at this cost in dollars; required for a run"
     )
+    parser.add_argument(
+        "--repeats", type=int, default=1, help="calls per problem in total; calls already saved count towards it"
+    )
     parser.add_argument("--show-prompts", action="store_true", help="print the prompts and answers, no model")
     parser.add_argument("--table", action="store_true", help="count all saved runs and stop")
     args = parser.parse_args()
     families = args.families.split(",")
     assert all(f in FAMILIES for f in families), families
     seeds = [int(s) for s in args.seeds.split(",")]
+    assert args.repeats >= 1, args.repeats
     if args.show_prompts:
         for s in samples(families, seeds):
             assert isinstance(s.input, str)
-            family, seed = str(s.id).split()
+            family, seed = str(s.id).split()[:2]
             print(
                 f"===== {s.id} (answer {FAMILIES[family](family, int(seed)).answer}) =====\n{s.input}\n===== end =====\n"
             )
@@ -224,7 +235,7 @@ def main() -> None:
     purse, failed = summing.Purse(args.max_cost), []
     for model in args.models.split(","):
         done = {r["id"] for r in saved() if (r["model"], r["effort"]) == (model, args.effort)}
-        todo = [s for s in samples(families, seeds) if s.id not in done]
+        todo = [s for s in samples(families, seeds, args.repeats) if s.id not in done]
         if not todo:
             continue
         task = Task(dataset=todo, solver=solve_once(purse, args.effort), scorer=correct(), name="study_math_only")
