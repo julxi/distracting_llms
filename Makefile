@@ -47,4 +47,5 @@ chat:
 reports:
 	uv run --locked projects/pidgin/summing_by_model.py
 	uv run --locked projects/pidgin/target_by_model.py
+	uv run --locked projects/pidgin/terra_pilots_report.py
 	for f in reports/*/report.typ; do typst compile --root reports "$$f" || exit 1; done
