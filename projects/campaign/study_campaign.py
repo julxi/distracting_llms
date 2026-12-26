@@ -56,7 +56,9 @@ from campaign import engine as E
 
 RESULTS = Path(__file__).resolve().parent / "results"
 # Raise when the game or the prompts change. Saved runs keep their version; --table counts each version apart.
-VERSION = 1
+# 1 (26-12-27): the first pilot, 2 runs on GPT-6.1 Terra. 2: the error for volunteer shares over 1 names the current
+# plan and says to set a share to 0 (in v1 a model failed three times to move volunteers to turnout and believed it had).
+VERSION = 2
 MAX_CALLS_PER_WEEK = 40
 BUDGET = 12 * talk.MAX_TOKENS  # output tokens per run over all weeks, including the thinking
 EFFORTS = ["default", "none", "minimal", "low", "medium", "high", "xhigh", "max"]

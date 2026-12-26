@@ -482,7 +482,11 @@ class Campaign:
         key = (district, mode)
         other = sum(s for k, s in self.vol_plan.items() if k != key)
         if share < 0 or other + share > 1.0001:
-            return f"Error: shares add up to at most 1; {other:.2f} is already planned."
+            plan = ", ".join(f"{d} {m} {sh:.0%}" for (d, m), sh in self.vol_plan.items() if (d, m) != key)
+            return (
+                f"Error: shares add up to at most 1, and {other:.2f} is already planned ({plan}). "
+                "Set a share to 0 to free it."
+            )
         if share == 0:
             self.vol_plan.pop(key, None)
         else:
