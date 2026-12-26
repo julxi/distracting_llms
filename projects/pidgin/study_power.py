@@ -395,7 +395,10 @@ def play(purse: summing.Purse, effort: str) -> Solver:
         end = None
         while end is None:
             purse.check()
-            output = await get_model().generate(state.messages, tools=TOOLS, config=config(BUDGET - used, effort))
+            # Per call at most talk.MAX_TOKENS, not the whole remaining BUDGET: OpenRouter reserves the price of max_tokens
+            # for every call in flight, and 48,000 tokens per parallel call exceeded the credits (402 errors, 26-12-26).
+            limit = min(talk.MAX_TOKENS, BUDGET - used)
+            output = await get_model().generate(state.messages, tools=TOOLS, config=config(limit, effort))
             event = [e for e in transcript().events if isinstance(e, ModelEvent)][-1]
             cost += ladder.cost_of(event)
             purse.spent += ladder.cost_of(event)
