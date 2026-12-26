@@ -34,3 +34,6 @@ papers/greenblatt_2026_current_ais_misaligned/figures/
 
 # Charades: full chats, possibly with replies to harmful prompts
 projects/charades/chats/
+
+# Study-Plant: Julian's own plays in the terminal
+projects/plant/plays/

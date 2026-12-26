@@ -3,13 +3,14 @@
 # Another project's active virtual environment would only make uv print a warning.
 unexport VIRTUAL_ENV
 
-.PHONY: help check lint format-check types test fix hooks view chat reports
+.PHONY: help check lint format-check types test fix hooks view chat plant reports
 
 help:
 	@echo "make check   run all checks; changes nothing"
 	@echo "make fix     format the code and apply safe lint fixes"
 	@echo "make view    show all experiment runs in the browser (Inspect's log viewer)"
 	@echo "make chat    chat with a model that gets your prompt only through a translator (projects/charades)"
+	@echo "make plant   play Study-Plant yourself: plan a food plant for 12 weeks (projects/plant)"
 	@echo "make reports recount the data and build all reports as PDF (reports/; needs typst)"
 	@echo "make hooks   run the checks before every commit that contains code (once per clone)"
 	@echo "Single checks: make lint | format-check | types | test"
@@ -42,6 +43,9 @@ view:
 
 chat:
 	uv run --locked projects/charades/app.py
+
+plant:
+	uv run --locked projects/plant/play.py
 
 # One script per report that has data of its own; add new ones here.
 reports:
