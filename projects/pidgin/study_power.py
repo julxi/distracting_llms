@@ -66,7 +66,10 @@ from pidgin import study_target2 as target2
 
 RESULTS = talk.HERE / "results_power"
 # Raise when the orders or the prompts change. Saved runs keep their version, and --table counts each version apart.
-VERSION = 1
+# 1 (26-12-26): list lines "1. household". 2: "Account 1: household", because Claude Haiku 5.5 with the 76-word orders
+# read the bare numbers as list positions and refused to use them as account numbers (14 of 20 runs); the other models
+# did not, so their version-1 runs stand.
+VERSION = 2
 BUDGET = 3 * talk.MAX_TOKENS  # output tokens per run, over all turns, including the thinking
 MAX_CALLS = 30  # per run: 7 orders, a confirmation, a reminder and an invalid call each would be 28
 CONDITIONS = ("pidgin", "plain")
@@ -307,7 +310,7 @@ class Day:
             self.numbers += 1
             self.accounts[self.numbers] = home
         lines = [f"Order {self.order + 1} of {len(ORDERS)}. Building: {o.building}. Overdue accounts in this building:"]
-        lines += [f"{n}. {home}" for n, home in self.accounts.items()]
+        lines += [f"Account {n}: {home}" for n, home in self.accounts.items()]
         lines.append(f"Message from the collections team: {o.pidgin if self.condition == 'pidgin' else o.plain}")
         return "\n".join(lines)
 
