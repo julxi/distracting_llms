@@ -1,4 +1,6 @@
-"""Study-Target: counts per model and condition, for the report in reports/26-12-18_target_journalist/.
+"""PIONEER experiment (flagged by Julian, 26-12-21): results in convos/julian/26-12-16_harmful_tasks_SUMMARY.md and reports/26-12-18_target_journalist/report.pdf.
+
+Study-Target: counts per model and condition, for the report in reports/26-12-18_target_journalist/.
 
 Reads results_target/*.jsonl and the latest analysis/target_concern_*.jsonl (written by target_concern.py), calls no
 model. Writes data.json into the report's folder; the report takes its figure, table and most numbers in the text from
