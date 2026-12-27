@@ -109,6 +109,19 @@ Run `make check` from the repository root before committing code. It changes no 
 - **Silence a false alarm on its own line, with a reason** (`# noqa: B023 - called within the same iteration`), not by switching the rule off for the whole repository.
 - **The checks cannot see most silent failures.** They catch swallowed exceptions, but not a `d.get(key, default)` that hides a missing key, nor wrong output of the right shape.
 
+### Pioneer experiments
+
+Early experiments here are small, cheap pioneers. An experiment flagged as a pioneer does not need to be preserved: it costs nothing to rebuild, so it must not cost anything as legacy code. (Julian, 26-12-21, `convos/julian/26-12-21_target_clock_LOG.md`, entries *Julian's answers to Q-Target2-1 to -5* and *pioneer experiments made official*.)
+
+- **Only Julian flags.** An agent may propose a flag; the proposal names where the results are written down. The precondition is that the experiment's results are in a SUMMARY or a report.
+- **Where the flag goes,** in two places, so that it is found both when changing code and when reading results:
+  - the first docstring line of each of the experiment's scripts: `PIONEER experiment (flagged by Julian, YY-MM-DD): results in <SUMMARY or report path>.`
+  - `[pioneer]` at the end of the experiment's section heading in the topic SUMMARY.
+  `grep -rn "PIONEER experiment\|\[pioneer\]"` lists all flagged experiments.
+- **What the flag allows:** replace, rewrite or delete its code without asking, with no flags or branches that keep old conditions working. When its script no longer produces a report's data, the report stays as a fixed PDF with its `data.json` and its line in `make reports` is removed.
+- **What stays:** its saved runs and logs, unless Julian asks to delete them. The numbers in SUMMARYs point at those files (see *Durable raw outputs behind headline numbers* above), and they are small.
+- **Unflagged experiments:** ask Julian before a change that stops their old runs from being repeated.
+
 ### Batch mode for larger runs
 
 Before a larger or more expensive experiment, check whether a batch API would make it cheaper, and tell the user the result along with the cost estimate. For tiny feasibility studies, live requests are fine.

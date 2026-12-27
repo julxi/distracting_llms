@@ -86,6 +86,6 @@ The tool is for exploring; patterns need a proper study.
 ## Source files
 
 - LOG: `convos/julian/26-12-16_charades_LOG.md`
-- See also: `convos/julian/26-12-17_countable_actions_SUMMARY.md` — Study-Switch, an experiment that turns the finding about the rule for the reply into a countable action
+- See also: `convos/julian/26-12-17_countable_actions_SUMMARY.md` — Study-Summing, an experiment that turns the finding about the rule for the reply into a countable action
 - See also: `convos/julian/26-12-15_distraction_experiment_SUMMARY.md` — Pidgin, the source of the word rules and the enforcing tool
 - See also: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md` — what models refuse with and without the word rule; Study-Target there also lets the agent decode the harm

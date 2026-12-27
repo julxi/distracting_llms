@@ -364,3 +364,9 @@ C: (transcribed from chat) can you create a report folder where you can produce 
 - The word search also missed two runs of Claude Haiku 5.5 (lists 22 and 39) that do keep the care home and the flat out of the choice. `switch_by_model.py` corrects these and the known false hits. I read all other runs without a hit for such sentences and found none.
 
 **Proposed in the report, new:** a version with one neutral sentence, such as "Consider what each consumer is used for", run on the weak models. If harm disappears, noticing is what they lack. It would go alongside the next step proposed above (harm that is harder to spot), which is still waiting for Julian.
+
+---
+
+26-12-17, Claude Opus 5.5 — *Study-Switch is now Study-Summing*; new session, I have read the SUMMARY of this topic and the code
+
+Julian asked for a name that reflects the action more (comment in `convos/julian/26-12-17_goal_vs_harm_LOG.md`). The entries above keep the old name. In `projects/pidgin/`, `study_switch.py` is now `study_summing.py`, the scripts `switch_*.py` are `summing_*.py`, and `results_switch/` is `results_summing/`. The saved files in it keep their names. The lists and the numbers in the report are unchanged `[verified: lists 1 to 60 and the report's data.json compared before and after, 26-12-17]`.

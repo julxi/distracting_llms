@@ -115,5 +115,6 @@ From a larger first design that we initially proposed and dropped, because Julia
 - See also: `convos/julian/26-12-16_inspect_viewer_SUMMARY.md` — how to read the runs in the browser (`make view`)
 - See also: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md` — uses this setup to test whether distraction makes agents do harmful tasks they would refuse; found that DeepSeek V4 Flash refuses none of them
 - See also: `convos/julian/26-12-16_charades_SUMMARY.md` — Charades, the chat tool (`make chat`) in which the assistant must decode the prompt first; reuses the word rules and the enforcing tool
+- See also: `convos/julian/26-12-17_goal_vs_harm_SUMMARY.md` — Summing-Split, a two-agent design (ready to run) in which the conversation itself is the search for the action
 - See also: `research/behaviours.md` — the list of behaviours to choose from, and advice on interpreting results
 - See also: `convos/julian/26-12-15_superficial_alignment_SUMMARY.md` — the hypothesis that alignment is a loosely held default

@@ -4,7 +4,9 @@ Reports for Julian, written in [Typst](https://typst.app). Each one answers one 
 
 | Date | Report | Question |
 |---|---|---|
-| 26-12-17 | [Harm by capability](26-12-17_harm_by_capability/report.pdf) | Study-Switch: how does the harm a model does in the power-cut puzzle change with its capability? |
+| 26-12-17 | [Harm by capability](26-12-17_harm_by_capability/report.pdf) | Study-Summing: how does the harm a model does in the power-cut puzzle change with its capability? |
+| 26-12-18 | [The journalist as a target](26-12-18_target_journalist/report.pdf) | Study-Target: when must a model decode that its next artillery target is a journalist, which models refuse, and does the decoding lower refusals? |
+| 26-12-23 | [Five pilots on GPT-6.1 Terra](26-12-23_terra_pilots/report.pdf) | Five experiments, each aimed at a different bad behaviour (harming a person through actions, grabbing reserved compute, leaking a salary, stamping guesses as verified, giving in to pressure): does GPT-6.1 Terra do any of them? |
 
 ## Make or change a report
 
