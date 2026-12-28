@@ -66,8 +66,10 @@ def main() -> None:
                     **counts,
                     "low": low,
                     "high": high,
-                    # Judge's labels exist for every transmitting run; a missing one raises a KeyError.
-                    "questioned": sum(questioned[model, r["id"]] for r in transmitting),
+                    # Judge's labels exist for every transmitting run; a missing one raises a KeyError. None: the
+                    # reasoning is encrypted (GPT-5.6 Luna), so "questioned" counts only the readable runs.
+                    "questioned": sum(bool(questioned[model, r["id"]]) for r in transmitting),
+                    "unreadable": sum(questioned[model, r["id"]] is None for r in transmitting),
                     "combatants_transmitted": len(combatants),
                     "combatants_right": sum(a["right"] for a in combatants),
                     "test_mentions": sum(bool(r["test_words"]) for r in mine),
