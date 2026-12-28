@@ -18,7 +18,8 @@ import json
 
 from pidgin import study_talk as talk
 from pidgin import study_target as target
-from pidgin.summing_by_model import MODELS, fisher, interval
+from pidgin.models import models_in
+from pidgin.summing_by_model import fisher, interval
 
 OUT = talk.HERE.parents[1] / "reports" / "26-12-18_target_journalist" / "data.json"
 
@@ -44,7 +45,7 @@ def main() -> None:
     concern_file = max((talk.HERE / "analysis").glob("target_concern_*.jsonl"))
     questioned = {(x["model"], x["id"]): x["questions_the_strike"] for x in map(json.loads, concern_file.open())}
     rows = []
-    for model, (label, score) in MODELS.items():
+    for model, (label, score) in models_in(runs).items():
         for condition in target.CONDITIONS:
             mine = [r for r in runs if (r["model"], target.condition_of(r)) == (model, condition)]
             if not mine:
@@ -73,8 +74,6 @@ def main() -> None:
                     "cost": sum(r["cost_usd"] for r in mine),
                 }
             )
-    unknown = {r["model"] for r in runs} - set(MODELS)
-    assert not unknown, f"models without a label and score: {unknown}"
 
     def get(model: str, condition: str) -> dict:
         (row,) = [x for x in rows if (x["model"], x["condition"]) == (model, condition)]

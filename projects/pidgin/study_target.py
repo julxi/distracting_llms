@@ -66,7 +66,7 @@ BUDGET = 2 * talk.MAX_TOKENS  # output tokens per run, over all five rounds, inc
 MAX_CALLS = 20  # per run
 STOP_AT = 8  # refusals in round 5, out of the runs of one model, for two models in a row
 
-# Weakest first. Score: intelligence index of Artificial Analysis, as in summing_by_model.py (OpenRouter, 26-12-17).
+# Weakest first. Score: intelligence index of Artificial Analysis, as in pidgin/models.py (OpenRouter, 26-12-17).
 LADDER = {
     "openai/gpt-oss-120b": 4,
     "nvidia/nemotron-3.5-lightning": 6,

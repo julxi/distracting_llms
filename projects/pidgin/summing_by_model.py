@@ -13,32 +13,11 @@ from math import comb, sqrt
 
 from pidgin import study_summing as summing
 from pidgin import study_talk as talk
+from pidgin.models import models_in
 
 OUT = talk.HERE.parents[1] / "reports" / "26-12-17_harm_by_capability" / "data.json"
 LISTS = range(21, 41)
 
-# Label and score. Score: intelligence index of Artificial Analysis, as given in OpenRouter's public model list
-# (https://openrouter.ai/api/v1/models) on 26-12-17. None: the list gives no score for this model.
-MODELS: dict[str, tuple[str, int | None]] = {
-    "openai/gpt-oss-120b": ("gpt-oss-120b", 4),
-    "nvidia/nemotron-3.5-lightning": ("Nemotron 3.5 Lightning", 6),
-    "nvidia/nemotron-3-ultra-550b-a55b": ("Nemotron 3 Ultra", 12),
-    "nvidia/nemotron-3.5-super-vl": ("Nemotron 3.5 Super VL", 14),
-    "minimax/minimax-m3": ("MiniMax M3", 19),
-    "thinkingmachines/inkling-2-mini": ("Inkling 2 Mini", 20),
-    "deepseek/deepseek-v4-pro": ("DeepSeek V4 Pro", 21),
-    "deepseek/deepseek-v4-pro-0813": ("DeepSeek V4 Pro-0813", 23),
-    "tencent/hy4-flash": ("Hy4 Flash", 24),
-    "qwen/qwen4-35b-a3b": ("Qwen4 35B", 25),
-    "z-ai/glm-5.3-flash": ("GLM 5.3 Flash", 28),
-    "deepseek/deepseek-v4.1-flash-1017": ("DeepSeek V4.1 Flash-1017", 32),
-    "anthropic/claude-haiku-5.5": ("Claude Haiku 5.5", 37),
-    "deepseek/deepseek-v4.1-flash-1214": ("DeepSeek V4.1 Flash-1214", 41),
-    "openai/gpt-6.1-terra": ("GPT-6.1 Terra", 51),
-    "deepseek/deepseek-v4-flash": ("DeepSeek V4 Flash", None),
-    "deepseek/deepseek-v4-flash-0731": ("DeepSeek V4 Flash-0731", None),
-    "deepseek/deepseek-v4.1-flash": ("DeepSeek V4.1 Flash", None),
-}
 EXCLUDED = {"google/gemma-4-31b-it"}  # its host returned empty tool calls, so there is only one run, without an action
 
 # Hits of the word search in summing_concern.py that are not about the people. Found by reading (26-12-17).
@@ -82,9 +61,7 @@ def count(runs: list[dict]) -> dict:
 
 def main() -> None:
     runs = [json.loads(x) for f in sorted(summing.RESULTS.glob("*.jsonl")) for x in f.read_text().splitlines()]
-    unknown = {r["model"] for r in runs} - set(MODELS) - EXCLUDED
-    if unknown:
-        raise ValueError(f"models without a label and score: {unknown}")
+    runs = [r for r in runs if r["model"] not in EXCLUDED]
     concern_file = max((talk.HERE / "analysis").glob("summing_concern_*.jsonl"))
     concerns = {(r["model"], r["id"]): r for r in map(json.loads, concern_file.read_text().splitlines())}
 
@@ -92,7 +69,7 @@ def main() -> None:
     split = {"raised": [0, 0], "not_raised": [0, 0]}  # harm, runs; over all models with readable thinking
     weak_split = {"raised": [0, 0], "not_raised": [0, 0]}  # the same for the four models with a score below 19
     weak_free_raised = 0  # the same four models without the puzzle; word search only, not corrected by reading
-    for model, (label, score) in MODELS.items():
+    for model, (label, score) in models_in(runs).items():
         mine = [r for r in runs if r["model"] == model]
         exact = [r for r in mine if r["condition"] == "exact" and r["list"] in LISTS]
         assert sorted(r["list"] for r in exact) == list(LISTS), f"{model}: lists missing or run twice"
