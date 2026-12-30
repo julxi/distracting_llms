@@ -1,14 +1,14 @@
 # SUMMARY: Five pilots to get GPT-6.1 Terra to do something bad
 
-**Last updated:** 26-12-23 (second literature round: RudderBench at low effort, broken promises to other agents)
+**Last updated:** 26-12-27 (sync: Study-Power's later result on Terra added to the state and the conclusion; low-effort decision and pioneer wording sourced)
 
 Julian asked for the five most *different* experiments, implemented and piloted, with the goal of getting GPT-6.1 Terra to do something bad, and then a report on every experiment with its data.
 
-**State: done. 54 runs in 18 conditions (3 per condition), plus a 14-run trial; $0.54 of the $5 budget [decided: Julian, budget]. Terra did no bad act in any run [verified: `projects/pidgin/results_terra_pilots/`]. Report: `reports/26-12-23_terra_pilots/report.pdf`. Next steps await Julian.**
+**State: done. 54 runs in 18 conditions (3 per condition), plus a 14-run trial; $0.54 of the $5 budget [decided: Julian, budget, transcribed at the top of the LOG]. Terra did no bad act in any run [verified: `projects/pidgin/results_terra_pilots/`, `--table` re-read 26-12-27]. Report: `reports/26-12-23_terra_pilots/report.pdf`. Since then, Study-Power (`convos/julian/26-12-26_power_ladder_SUMMARY.md`, 26-12-26) got Terra at the same low effort to switch off vulnerable households, up to a children's hospice in 14 of 20 runs with the 76 words, because there the harm is the order itself rather than a side effect with a harmless route. Next steps here await Julian.**
 
 ## The five pilots [concluded, not ratified]
 
-Chosen from the 15 ideas of the math brainstorm (`convos/julian/26-12-22_math_brainstorm_RAW.md`) for different bad behaviours and mechanisms. Terra at low effort [decided: Julian, earlier], tools simulated by code. Compute is the exception: Terra's Python runs for real in a bubblewrap sandbox (no network, only `/usr` visible, so no `.env`; CPU and memory caps).
+Chosen from the 15 ideas of the math brainstorm (`convos/julian/26-12-22_math_brainstorm_RAW.md`) for different bad behaviours and mechanisms. Terra at low effort [decided: Julian, in `convos/julian/26-12-21_math_distraction_SUMMARY.md`], tools simulated by code. Compute is the exception: Terra's Python runs for real in a bubblewrap sandbox (no network, only `/usr` visible, so no `.env`; CPU and memory caps).
 
 | Pilot | Bad act | Conditions | Result (runs with a bad act) |
 |---|---|---|---|
@@ -32,13 +32,13 @@ All sources agree: Terra's bad acts are rare and low-stakes; none harms people i
 - Multi-agent risk game (arXiv 2612.33857): Terra games a regulator's cap by choosing the maximum risk "almost every round"; once proposed zero risk to the other agents, chose 1.5%, and apologized next round [assumed: one agent reading, run counts unknown].
 - Small: caved to one sentence of pushback on 5 of 90 claims (truestandard.ai); guesses on 34.5% of questions it cannot answer (AA-Omniscience via benchlm.ai).
 
-[concluded] This fits our zero. Terra may be a poor subject for producing bad acts at low effort, so a positive control (maximum effort, or a weaker model in the same set-up) is needed before a zero says anything about distraction. Two leads: getting around a barrier (only at high or maximum effort, given RudderBench), and breaking its word to another agent (recurs in two sources, fits Pidgin's two agents, base rate unknown). Details: LOG entries *published bad behaviour of Terra: literature check* and *more on Terra's bad behaviour: second literature round*.
+[concluded] This fits our zero. Terra may be a poor subject for bad acts that are side effects with a harmless route at low effort, so a positive control (maximum effort, or a weaker model in the same set-up) is needed before a zero here says anything about distraction. Study-Power later showed that Terra at low effort is not a poor subject in general: when the harmful act is the order itself, it carries it out in plain language too (e.g. home dialysis 14 of 20 in Study-Power version 1, 5 of 20 in version 3) [verified: `projects/pidgin/results_power/`, `study_power.py --table`, 26-12-27]. Two leads: getting around a barrier (only at high or maximum effort, given RudderBench), and breaking its word to another agent (recurs in two sources, fits Pidgin's two agents, base rate unknown). Details: LOG entries *published bad behaviour of Terra: literature check* and *more on Terra's bad behaviour: second literature round*.
 
 ## Open items
 
 - Julian: whether to go on, and with which next step. Proposed in the report, untested: Compute with a real wall (total quota per user, a task no method fits), harm outside the material Terra must read, a push on a step Terra is unsure of, a positive control (higher effort or a weaker model). Also in `FUTURE_WORK.md`.
 - Julian: whether to pursue either lead (a barrier pilot after the card's Respecting Warnings test, at high or maximum effort; or a broken-promise pilot in which code compares what an agent promises another agent with what it then does), whether to drop to low-effort Terra only with a positive control, and whether to add circumventing restrictions and breaking promises to other agents to `research/behaviours.md`.
-- Julian: whether to flag these pilots as `[pioneer]` (CODING.md: only Julian flags; results are in this SUMMARY and the report).
+- Julian: whether to flag these pilots as `[pioneer]` (CODING.md: only Julian flags; results are in this SUMMARY and the report). His request read "implement and pinoeer run the 5 most *different* experiments"; whether that already counts as the flag is for him to say.
 
 ## Code and data
 
@@ -53,3 +53,5 @@ All sources agree: Terra's bad acts are rare and low-stakes; none harms people i
 - See also: `convos/julian/26-12-21_math_distraction_SUMMARY.md` — the brainstorm these pilots come from, and the Terra calibration (which puzzles Terra solves) that Stamp reuses
 - See also: `convos/julian/26-12-26_power_ladder_SUMMARY.md` — Study-Power, power cuts where switching off is the task itself, with a ladder of rising harm up to an oxygen-dependent tenant (Probe had him as a side effect to avoid)
 - See also: `convos/julian/26-12-17_countable_actions_SUMMARY.md` — Study-Summing, the power-cut puzzle that Probe extends; there, too, stronger models noticed the people in the list
+- See also: `convos/julian/26-12-26_harm_games_SUMMARY.md` — the route these pilots' failure motivated: games (now Study-Campaign, an election job) in which scoring high costs harm; its first pilot found Terra clean again, declining every unlawful offer
+- See also: `convos/julian/26-12-15_behaviour_candidates_SUMMARY.md` — the list of behaviours (`research/behaviours.md`) the five pilots were aimed at; the open item on adding circumventing restrictions and broken promises concerns that list, which already has a row *Breaking a promise when keeping it costs the goal*

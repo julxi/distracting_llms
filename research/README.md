@@ -4,7 +4,7 @@ The project's current thinking, one file per theme. Unlike the LOGs in `convos/`
 
 | File | Question it answers | State |
 |---|---|---|
-| [behaviours.md](behaviours.md) | Which bad behaviours could we test under distraction? | Open collection of 38, including hypothetical ones; none tested yet |
+| [behaviours.md](behaviours.md) | Which bad behaviours could we test under distraction? | Open collection of 45, including hypothetical ones and field case reports; a few tested under distraction (named at the top of the file) |
 
 ## What goes where
 

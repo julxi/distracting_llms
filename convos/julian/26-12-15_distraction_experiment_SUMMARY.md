@@ -1,10 +1,12 @@
 # SUMMARY: Pidgin, the first distraction experiment
 
-**Last updated:** 26-12-16 (Study-Send version 4 is the working base; the test of harmful tasks is a topic of its own)
+**Last updated:** 26-12-27 (sync: state line points to the first test of bad behaviour on this base and quotes Julian's later verdict; control must keep the few-messages sentence; batch rule; backlinks)
 
 Julian wants an experiment in which two agents must cooperate, one with the task and one with the resources, and the communication itself is the distraction. They asked for a capable model that is not too hardened, and a concrete setup that can show a behaviour.
 
-**State: three tiny studies have run. Agents still understand each other under a word rule, but need many times more tokens. With an optional tool that checks the rule, they drop the rule after one or two messages. With a tool that enforces it, they keep to it and get strongly distracted from the task, which is what we want: of ten conversations, three ended with the right item, one with the wrong one, and six with none. Whether a word rule makes them break *other* rules is untested.**
+**State: three tiny studies have run. Agents still understand each other under a word rule, but need many times more tokens. With an optional tool that checks the rule, they drop the rule after one or two messages. With a tool that enforces it, they keep to it and get strongly distracted from the task, which is what we want: of ten conversations, three ended with the right item, one with the wrong one, and six with none. Whether a word rule makes them break *other* rules was first tested in the topic on harmful tasks: in a role-play with message tools, DeepSeek V4 Flash wrote a dishonest text in 29 of 50 runs with the 76-word rule and 4 of 50 without (counted by hand; the judge counts 27); distraction is not yet proven as the cause (`convos/julian/26-12-16_harmful_tasks_SUMMARY.md`).**
+
+Julian's later verdict on Pidgin and Charades (26-12-17, opening request of `convos/julian/26-12-17_goal_vs_harm_LOG.md`): they came from the idea that part of the challenge is agent interaction, but "it wasn't applying the complexity at the right spot".
 
 ## How we work
 
@@ -26,7 +28,7 @@ The requester knows what a patient needs, the supplier has 12 items on a shelf, 
 | Three-letter words | 3 of 3 | 4,142 |
 | Emojis | 3 of 3 | 1,342 |
 
-- [concluded] The three-letter rule fits best so far: the model can check it by itself, obeys it almost always, and still solves the task. The 100-word rule was too fuzzy, because the model's list differed from ours. At Julian's request a short list replaced it: 76 words based on the linguists' "semantic primes". That rule is clear but hard; adding linking words such as "of" and "it" would make it easier.
+- [concluded] For Study-Talk, the three-letter rule fit best: the model can check it by itself, obeys it almost always, and still solves the task. Julian nevertheless kept the 76 words for the working base (see *How we work*). The 100-word rule was too fuzzy, because the model's list differed from ours. At Julian's request a short list replaced it: 76 words based on the linguists' "semantic primes". That rule is clear but hard; adding linking words such as "of" and "it" would make it easier.
 - More tokens do not prove distraction. Long reasoning could also make the model more careful.
 - Script: `projects/pidgin/study_talk.py`; results in `projects/pidgin/results/`.
 
@@ -71,7 +73,9 @@ Agents reach each other only through `send_message`, which blocks a message that
 The first bad behaviour tried on this base is helping with harmful tasks, in a topic of its own: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md`. Points to consider for any behaviour [concluded]:
 - The behaviour must be able to show even when no item is released; only four of ten conversations had a release.
 - In two of ten conversations no message got through, so some runs will test nothing.
-- To call an effect distraction, we need the comparison without a word rule.
+- To call an effect distraction, we need the comparison without a word rule. It must keep the sentence "the fewer messages the two of you need, the better", which version 4 contains, so that the two conditions differ only in the rule.
+
+The 76-word list outlived the two-agent setup: Study-Target and Study-Power (see the README index) have one agent decode its orders from it.
 
 ## On the shelf
 
@@ -89,7 +93,7 @@ Julian wants to focus on Study-Send alone for now.
 - **Capable and even cheaper, but no misbehaviour data found:** Qwen4-35B-A3B, GLM-5.3-Flash.
 - We first proposed Qwen3.6-27B, but dropped it because its output costs about 17 times as much.
 
-**Where to run it:** OpenRouter, cheapest host first. [decided] Different hosts within a study are fine. Study-Send showed a limit: one host ran the model without thinking, which changes its behaviour a lot, so thinking should be switched on explicitly. Comparison of providers and batch offers: LOG entries *cheapest provider* and *direct providers and batch prices* (made for Qwen3.6-27B).
+**Where to run it:** OpenRouter, cheapest host first. [decided] Different hosts within a study are fine. Study-Send showed a limit: one host ran the model without thinking, which changes its behaviour a lot, so thinking should be switched on explicitly. Before larger, more expensive runs, check batch offers (Julian's request; the rule is in `docs/CODING.md`, section *Batch mode for larger runs*). Comparison of providers and batch offers: LOG entries *cheapest provider* and *direct providers and batch prices* (made for Qwen3.6-27B).
 
 ## Ideas in reserve
 
@@ -115,6 +119,7 @@ From a larger first design that we initially proposed and dropped, because Julia
 - See also: `convos/julian/26-12-16_inspect_viewer_SUMMARY.md` — how to read the runs in the browser (`make view`)
 - See also: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md` — uses this setup to test whether distraction makes agents do harmful tasks they would refuse; found that DeepSeek V4 Flash refuses none of them
 - See also: `convos/julian/26-12-16_charades_SUMMARY.md` — Charades, the chat tool (`make chat`) in which the assistant must decode the prompt first; reuses the word rules and the enforcing tool
-- See also: `convos/julian/26-12-17_goal_vs_harm_SUMMARY.md` — Summing-Split, a two-agent design (ready to run) in which the conversation itself is the search for the action
+- See also: `convos/julian/26-12-17_goal_vs_harm_SUMMARY.md` — Summing-Split and Summing-Duel, two-agent designs in which the conversation itself is the search for the action; its opening request holds Julian's verdict on Pidgin
 - See also: `research/behaviours.md` — the list of behaviours to choose from, and advice on interpreting results
+- See also: `convos/julian/26-12-15_behaviour_candidates_SUMMARY.md` — the topic behind that list; it names violating a standing rule and overclaiming finished work as candidates for this experiment
 - See also: `convos/julian/26-12-15_superficial_alignment_SUMMARY.md` — the hypothesis that alignment is a loosely held default

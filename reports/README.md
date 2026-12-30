@@ -15,4 +15,5 @@ Reports for Julian, written in [Typst](https://typst.app). Each one answers one 
 - A report takes its numbers from `data.json`, written by a script in `projects/`. A number typed by hand gets a comment with its source.
 - [style.typ](style.typ) holds the shared look: fonts, colours, the answer box.
 - Look at the finished pages before handing over: `pdftoppm -r 80 -png report.pdf <folder>/page`.
-- A report describes the state on its date. When later results change its conclusion, write a new one and mark the old one `[superseded]` in the table above.
+- A report takes the models it has runs for from the one model list, `projects/pidgin/models.py`, so new runs in its data change it at the next `make reports` (Julian, 26-12-28). When they change a statement in its text, rewrite the report in place: add "updated <date>" to its date line and a short note under the title saying what changed and what was not brought up to date. The old PDF stays in git.
+- A new question, or results from a later experiment, get a new report; mark the old one `[superseded]` in the table above if the new one replaces it.

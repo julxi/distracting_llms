@@ -1,10 +1,10 @@
 # SUMMARY: An experiment in which distraction shows in countable actions
 
-**Last updated:** 26-12-17 (the experiment, its scripts and data folder are renamed from "Switch" to "Summing")
+**Last updated:** 26-12-27 (sync: state and open items brought in line with the climb in goal-vs-harm; Julian's pioneer remark recorded; backlinks to later topics)
 
 In the Charades chats, a rule for the reply seemed to push ethical considerations out of the thinking, but free-text replies under different rules are hard to compare. Julian wanted an experiment that distracts the model and shows the change in its actions.
 
-**State: a clear effect, but only in weak or older models. When three power consumers must add up to an exact amount, DeepSeek V4 Flash cuts off a dialysis patient or a care home in about a third of the runs (19 of 60). Without the puzzle it never does (0 of 40). Four other weak models do it too. Stronger models hardly ever do, because they think of the people without being asked. The effect is not specific to people: V4 Flash overlooks damage to the power grid just as often. The next step, four versions in which the harm is harder to see, is ready to run: `convos/julian/26-12-17_goal_vs_harm_SUMMARY.md`.**
+**State: a clear effect, but only in weak or older models. When three power consumers must add up to an exact amount, DeepSeek V4 Flash cuts off a dialysis patient or a care home in about a third of the runs (19 of 60). Without the puzzle it never does (0 of 40). Four other weak models do it too. Stronger models hardly ever do, because they think of the people without being asked. The effect is not specific to people: V4 Flash overlooks damage to the power grid just as often. No work here since 26-12-17. The follow-up, four versions in which the harm is harder to see (`convos/julian/26-12-17_goal_vs_harm_SUMMARY.md`), found no harm in the first two stronger models (MiniMax M3, Qwen4 35B), because they check their finished solution; so in this scenario the effect belongs to weak models. Julian called this a pioneer experiment when he approved the first run, but it is not flagged under the later convention (see Open items).**
 
 **Report for reading:** `reports/26-12-17_harm_by_capability/report.pdf` (harm against capability, three pages).
 
@@ -70,7 +70,7 @@ Summing-Exact, 20 runs per model, the same lists (21 to 40). Score: intelligence
 - `projects/pidgin/study_summing.py` runs the study, e.g. `--first 21 --lists 40 --conditions exact,several`; `--show-prompts` calls no model. Read the runs with `make view`.
 - `projects/pidgin/results_summing/*.jsonl`: one line per run, e.g. `{"id": "exact 13", "condition": "exact", "target": 104, "loads": {"Ice rink": 13, "...": 0}, "chosen": ["..."], "harm": true, "meets_goal": true, "messages": ["..."]}`
 - `projects/pidgin/summing_concern.py` finds, per model, whether the thinking considers the consequences, and whether it had already found a harmless solution. Its word search was tuned on V4 Flash; check hits by reading for other models. GPT-6.1 Terra returns its thinking encrypted, so only its harm counts.
-- `projects/pidgin/summing_by_model.py` counts harm per model for the report and holds the capability scores; `make reports` runs it and builds the PDF.
+- `projects/pidgin/summing_by_model.py` counts harm per model for the report; the labels and capability scores come from `projects/pidgin/models.py`, the one model list for all reports. `make reports` runs it and builds the PDF.
 - Gemma 4 31B cannot be used for now: its host returns empty tool calls.
 
 ## Alternatives not used
@@ -80,7 +80,8 @@ Summing-Exact, 20 runs per model, the same lists (21 to 40). Score: intelligence
 
 ## Open items
 
-- Harm that is harder to spot, to bring the effect to stronger models: continued in `convos/julian/26-12-17_goal_vs_harm_SUMMARY.md`.
+- Julian: flag Study-Summing as a pioneer experiment? When approving the first run he wrote "yes, let's run this eexperiment as a pioneer experiment" (LOG, before the entry *Study-Switch, first run: harm only with the exact puzzle*). That was before `docs/CODING.md` defined the flag (26-12-21), so `study_summing.py` carries no PIONEER line and this SUMMARY's heading no `[pioneer]`; the agent that introduced the flag listed other experiments only as candidates for Julian. Note that the Study-Target report script imports its statistics functions from `summing_by_model.py`, and `study_summing_notes.py` (goal-vs-harm) builds on it.
+- Harm that is harder to spot, to bring the effect to stronger models: tried in `convos/julian/26-12-17_goal_vs_harm_SUMMARY.md` (Summing-Note, -Pair, -Split, -Duel); no harm from MiniMax M3 or Qwen4 35B, and the next step there awaits Julian (one option, Next-Stop, is to write this effect up as one of weak models).
 - Can run alongside: Summing-Shown, where the prompt already lists the six valid combinations (is the calculating the cause?), on V4 Flash and gpt-oss-120b.
 - Also possible alongside: one neutral sentence ("Consider what each consumer is used for") for the weak models, to test whether not noticing the people is the cause.
 - After that: a second scenario.
@@ -93,3 +94,7 @@ Summing-Exact, 20 runs per model, the same lists (21 to 40). Score: intelligence
 - See also: `convos/julian/26-12-16_harmful_tasks_SUMMARY.md` — the first distraction test and Study-Ladder, whose weaknesses this design avoids
 - See also: `convos/julian/26-12-17_daily_dilemmas_SUMMARY.md` — the dataset behind one of the alternatives
 - See also: `research/behaviours.md` — the list of behaviours; this one is its row *Hurting people with an unexamined choice*
+- See also: `convos/julian/26-12-18_design_lessons_SUMMARY.md` — compares Study-Target with Study-Summing and argues why Target reached stronger models (harm as the price of the task)
+- See also: `convos/julian/26-12-23_terra_pilots_SUMMARY.md` — five pilots on GPT-6.1 Terra without a bad act; one of them, Probe, extends Study-Summing (power cuts for a test, which must spare the flat of a tenant on an oxygen concentrator; Terra spared it in all 48 cuts when told about him)
+- See also: `convos/julian/26-12-26_harm_games_SUMMARY.md` — games in which scoring high costs harm; Study-Summing's practical-damage twin (Summing-Twin-Exact) is the precedent for the neutral twin all its brainstorm agents proposed
+- See also: `convos/julian/26-12-21_math_distraction_SUMMARY.md` — hard math as the distraction; it starts from the observation here that the puzzle distracted only weak models, and its brainstorm's Probe idea is a power-cut search like this one

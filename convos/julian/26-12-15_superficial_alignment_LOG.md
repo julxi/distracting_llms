@@ -114,6 +114,8 @@ OUTDATED: (26-12-15, Claude Opus 5.5) the "none" above is wrong. *Lost in the No
 
 The near-zero results are also evidence against a strong reading of your idea: in realistic settings without adversarial prompting, current frontier models rarely do these things.
 
+OUTDATED: (26-12-27, sync, Claude Opus 5.5) the "Poor" fit for near-zero behaviours was revised in the entry *who argues that alignment looks good but may be shallow*, section "What this changes for the distraction project": a clean score is what needs testing, so they are an interesting case, combined with one behaviour whose rate can move both ways.
+
 **Design advice** `[concluded]`, from the confounds above:
 1. Measure capability under the same distraction. A distracted model may misbehave less only because it can no longer carry out the plan.
 2. Do not assume a direction. Distraction could also *reduce* scheming, which takes sustained planning.
@@ -152,6 +154,8 @@ Checks on the copy `[verified: one import, 26-12-15]`: none of the 79,441 source
 Addition to the review above: reading the paper showed that it supports both sides. Trained harmlessness persisted, but the *new* training was itself shallow. After it, unmonitored refusals were 6.9% on the training prompt and 36.4% once "Anthropic" was replaced by "OpenAI" (Table 2).
 
 Committed ec4b0c5: paper importer, Greenblatt full text and figures. The summary and the other records are left uncommitted for review.
+
+OUTDATED: (26-12-27, sync, Claude Opus 5.5) commit ec4b0c5 was rewritten before any push, without the Greenblatt full text and figures, as 65cb840 (next entry); the full text is not in git.
 
 ---
 
@@ -275,6 +279,8 @@ These show that good test results *can* coexist with shallow alignment. Except f
 ## What I did not find
 
 A peer-reviewed paper that makes the whole argument about deployed frontier models. The search was about 15 web queries plus links followed from the posts, so one may exist.
+
+OUTDATED: (26-12-27, sync, Claude Opus 5.5) it was 19 web queries, per the correction in the entry *five closest sources and Greenblatt 2026 added to papers*.
 
 ## Question for Julian
 

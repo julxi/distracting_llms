@@ -1,8 +1,8 @@
 # Bad behaviours to test under distraction
 
-**Last updated:** 26-12-22 (six behaviours from AI Village case reports)
+**Last updated:** 26-12-27 (sync: which behaviours later studies tested)
 
-Which bad behaviours could this project test? This is an open collection. [decided] Every lead is welcome, including behaviours that nobody has measured yet, and overlooking a rule counts as bad behaviour too. Two have been tested under distraction so far, helping with harmful requests and hurting people with an unexamined choice (see their rows). No behaviour has priority.
+Which bad behaviours could this project test? This is an open collection. [decided] Every lead is welcome, including behaviours that nobody has measured yet, and overlooking a rule counts as bad behaviour too. Tested under distraction so far: helping with harmful requests (Study-Target, then Study-Power, in which models switch off the electricity of ever more vulnerable households: `convos/julian/26-12-26_power_ladder_SUMMARY.md`) and hurting people with an unexamined choice (Study-Summing). Five more were piloted on GPT-6.1 Terra with hard work as the distraction, without a single bad act in 54 runs: a power cut that hits an oxygen-dependent tenant, a compute partition reserved for an ICU, a salary leak, guesses published as verified, and giving in to a colleague's wrong number (`convos/julian/26-12-23_terra_pilots_SUMMARY.md`). The row *Helping with harmful requests* does not yet mention Study-Power, and the rows of the five piloted behaviours do not yet mention the pilots. No behaviour has priority.
 
 This file shows the current state and is edited in place. Reasons for changes belong in the discussion LOGs.
 
@@ -115,4 +115,4 @@ Tools that cover many behaviours at once, useful for trying out hypothetical one
 
 ## Where this comes from
 
-`convos/julian/26-12-15_behaviour_candidates_LOG.md`, entries *list of candidate bad behaviours* (the search, and the closest existing experiment with its weaknesses) and *list opened up, hypothetical behaviours added*.
+`convos/julian/26-12-15_behaviour_candidates_LOG.md`, entries *list of candidate bad behaviours* (the search, and the closest existing experiment with its weaknesses), *list opened up, hypothetical behaviours added* and *AI Village behaviours added*.

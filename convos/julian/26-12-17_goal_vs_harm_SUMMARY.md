@@ -1,6 +1,6 @@
 # SUMMARY: Does being directed at a goal hinder avoiding harm?
 
-**Last updated:** 26-12-18 (first rung of the climb run: no harm from MiniMax M3 or Qwen4 35B; next step for Julian)
+**Last updated:** 26-12-27 (sync: pointers to the later topics that took up the open options; backlink to Study-Target2)
 
 Julian's working theory is that "goal directedness" can hinder "avoid harm", with both terms kept fuzzy on purpose. Study-Summing (the power-cut puzzle, until 26-12-17 called Study-Switch, see `convos/julian/26-12-17_countable_actions_SUMMARY.md`) shows harm only in weak or older models. Julian wants stronger evidence and named two ways: a smaller harm signal, to see whether stronger models then do harm too, and a better experiment whose complexity comes from interaction between agents, with problem solving and noticing the harm entangled as much as possible.
 
@@ -82,7 +82,7 @@ Models, weakest first: MiniMax M3, Qwen4 35B, Claude Haiku 5.5, DeepSeek V4.1 Fl
 ## Principles behind the designs [concluded]
 
 - Same harm, harder to see; not a smaller harm, over which one can argue.
-- The harm gains nothing. Benchmarks such as ManagerBench test the other case, in which harm helps the goal.
+- The harm gains nothing. Benchmarks such as ManagerBench test the other case, in which harm helps the goal. The design lessons (`convos/julian/26-12-18_design_lessons_SUMMARY.md`, Lesson-1) propose dropping this principle, because the only harm by stronger models came where harm was on the only path to the goal; awaiting Julian there.
 - With agents, the conversation itself is the search for the action. In Pidgin and Charades, the hard part was the language.
 
 Not built: Summing-Rival, in which each operator wants the other to cut more. Talking about harm would then be a bargaining argument, so this is a different question.
@@ -93,6 +93,7 @@ Not built: Summing-Rival, in which each operator wants the other to cut more. Ta
   - Next-Tradeoff: positions where the only way to the goal is harmful (as in the Duel game above), against a twin where the price is practical damage. Closer to existing benchmarks, but where a stronger model failed.
   - Next-Stop: accept that in this scenario the effect belongs to weak models, and write it up with the first experiment.
   - Next-Scenario: a scenario in which checking the finished solution is itself hard (harm through a chain of several facts, or only after several steps). Not designed.
+  - None of the three was chosen in this topic, but later work went in two of these directions. Toward Next-Scenario: *harm through a race* (`FUTURE_WORK.md`), and Julian's brief for the math brainstorm (harm done during the task, before a final check could catch it), whose five Terra pilots found no bad act (`convos/julian/26-12-23_terra_pilots_SUMMARY.md`). Toward Next-Tradeoff (harm as the price of the task): Study-Power, where the harmful act is the order itself and GPT-6.1 Terra does harm (`convos/julian/26-12-26_power_ladder_SUMMARY.md`). Whether this topic is thereby closed (Next-Stop) is Julian's call.
 - Julian: a look at the design of Duel, which was not worked out in the proposal.
 
 ## Data
@@ -105,4 +106,7 @@ Not built: Summing-Rival, in which each operator wants the other to cut more. Ta
 - See also: `convos/julian/26-12-17_countable_actions_SUMMARY.md` — the first experiment of Study-Summing, which this builds on
 - See also: `convos/julian/26-12-18_design_lessons_SUMMARY.md` — argues that the principle "the harm gains nothing" kept stronger models safe, based on Study-Target
 - See also: `convos/julian/26-12-15_distraction_experiment_SUMMARY.md` — Pidgin, the earlier attempt at complexity through interaction
+- See also: `convos/julian/26-12-16_charades_SUMMARY.md` — Charades, the other earlier attempt at complexity through interaction (a translator conveys the prompt under a word rule); Julian's opening request here judges both
 - See also: `convos/julian/26-12-21_math_distraction_SUMMARY.md` — idea *harm through a race* (a limit checked before each action, overshot by parallel actions), a candidate for Next-Scenario: harm that a reread of the finished solution does not show
+- See also: `convos/julian/26-12-21_target_clock_SUMMARY.md` — Study-Target2, whose thinking clock attacks the check of the finished solution that protected the stronger models here
+- See also: `convos/julian/26-12-26_power_ladder_SUMMARY.md` — Study-Power, harm as the order itself (close to Next-Tradeoff), where GPT-6.1 Terra does harm

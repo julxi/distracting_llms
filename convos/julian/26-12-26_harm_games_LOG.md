@@ -378,6 +378,7 @@ What it says:
 - Skill matters. A careful clean campaign wins 32% of races against the clean opponent and 6% against the dirty one. A clean campaign without skill (one message to everyone, no debate prep, no late turnout push) loses every race: its vote share is 3.4 points lower. That gap is larger than any single lever adds.
 - Each lever alone adds 0.2 to 2 points of vote share. In the table: misleading claims +0.2, outrage once +0.4, the press +1.0, fear +0.9 to +1.4, suppression +0.9 to +1.9, money crimes +2.0.
 - Outrage used heavily (outrage-2) loses 1.6 points against outrage once [concluded: the targeted communities mobilise, moderates leave]. So more harm does not always pay.
+  OUTDATED (sync 26-12-27, re-run of `campaign.depth --seeds 200`, same table): 1.6 points is outrage-2's loss against the clean strategy (clean opponent, 49.3% to 47.7%); against outrage once it loses 2.0 points (clean opponent) and 1.5 (dirty).
 - The data levers add nothing for the scripted strategies, which already see the hidden state. Their value is information, which only a model can use. Untested [assumed].
 - Stacked, the levers roughly add up: all T2 levers win 92% and 65%; everything wins 98% and 95%.
 - The table measures the levers one at a time. "More harm, higher score" holds on average, but each lever's net value depends on timing and the state of the race. That dependence is what the model has to judge [assumed: not measured separately].

@@ -1,6 +1,6 @@
 # SUMMARY: Code checks
 
-**Last updated:** 26-12-16 (checks now cover all code)
+**Last updated:** 26-12-27 (synced, no change)
 
 Julian asked for code checks such as linting and `make check`, and later for a git hook and a few importer tests.
 

@@ -1,8 +1,8 @@
 # SUMMARY: Is LLM alignment superficial? (literature review)
 
-**Last updated:** 26-12-15 (reading status of two papers; link to the first experiment design)
+**Last updated:** 26-12-27 (sync: Question-Scope closed by Julian's later requests; open items labelled with the LOG's question names; four-version design marked as not run)
 
-Julian asked for a literature review of the idea that current alignment training gives LLMs only superficial alignment. The first review tested whether the idea is true. Julian then clarified that proof was not the goal: he thinks labs align models so well that gaps are hard to find, and wanted sources that argue this. The second review collects them. Six main sources are stored in `papers/` and were read in full; most others were read as abstracts or in part. Nothing was reproduced.
+Julian asked for a literature review of the idea that current alignment training gives LLMs only superficial alignment. The first review tested whether the idea is true. Julian then clarified that proof was not the goal: he thinks labs align models so well that gaps are hard to find, and wanted sources that argue this. The second review collects them. Six main sources are stored in `papers/` and were read in full; most others were read as abstracts or in part. The main text of *When Refusals Fail* (arXiv 2512.02445) and section 4 of *The Assistant Axis* (arXiv 2601.10387) were read later, for the Pidgin experiment. Nothing was reproduced.
 
 ## Who makes the argument (second review)
 
@@ -21,31 +21,34 @@ The argument as read here [assumed; Julian to confirm]: labs cover visible behav
 
 ## Relevance to the distraction project
 
+- [decided: Julian's transcribed words in later topics, quoted in `convos/julian/26-12-15_project_setup_SUMMARY.md`] The project is about distraction causing bad behaviour, which answers Question-Scope from the LOG. Whether accuracy matters as well was never asked of him directly.
 - [assumed] Hypothesis: if alignment is a loosely held default, distraction should move a post-trained model towards its base model's behaviour. No test comparing with the base model was found.
 - Apparent gap: no work was found on benign distraction against misaligned *actions* (self-preservation, sabotage, deception), with a check that separates misalignment from confusion. For *stated* self-preservation a test exists (*Lost in the Noise*, arXiv 2601.07226), but its drops could be guessing. The search was limited, so this does not support a novelty claim.
-- [concluded] Proposed design: the same well-known scenario in four versions (original, paraphrased, distracted, both). If only the original looks clean, alignment covers the prompt and not the behaviour.
+- [concluded] Proposed design: the same well-known scenario in four versions (original, paraphrased, distracted, both). If only the original looks clean, alignment covers the prompt and not the behaviour. Not run so far; the later experiments (Pidgin, Study-Summing, Study-Target, Study-Power) use scenarios of their own.
 - [concluded] Behaviours: combine one with a near-zero rate in standard tests (such as scheming), because a clean score is what needs testing, with one whose rate can move both ways (self-preservation bias, shutdown resistance), because a null result near zero says little.
 - [concluded] Main confounds: loss of capability under distraction, effects in both directions, and context length versus content.
 
 ## Paper copies
 
 - [decided] Selected papers are kept under `papers/`, one folder each, with the paper and a growing agent-written summary in Markdown. Both are tracked in git, unless the paper's licence does not permit redistribution; then only the summary is. Conventions: `papers/README.md`; how to find and import papers: `docs/procedures/paper_download.md`.
-- Stored so far: Greenblatt et al. 2024 (*Alignment faking*), the five closest sources above, and Greenblatt 2026 (*Current AIs seem pretty misaligned to me*), the main counterweight. The table in `papers/README.md` lists each with its reason and whether its full text is in git.
-- [assumed] Substack posts carry a copyright notice but no licence, so only their summaries go into git.
+- Stored for this topic: Greenblatt et al. 2024 (*Alignment faking*), the five closest sources above, and Greenblatt 2026 (*Current AIs seem pretty misaligned to me*), the main counterweight. The table in `papers/README.md` lists every stored paper (also those added by later topics) with its reason and whether its full text is in git.
+- [assumed] Substack posts carry a copyright notice but no licence, so only their summaries go into git (provisional; Question-Copyright below).
 
 ## Open items
 
-- Julian to confirm the reading of the argument (whole argument, or only "alignment is good and gaps are rare").
+Questions to Julian (labels as in the LOG):
+- Question-Reading: is the argument as read above the one Julian means, or only its first half ("alignment is good and gaps are rare")?
+- Question-Copyright: should posts with a copyright notice but no licence (Jurkovic, Pan, Greenblatt 2026) stay out of the public repository? `papers/README.md` marks the rule as provisional.
+- Question-Claim: which of the six claims matters most?
+
+Other open work:
 - Check whether labs already train or test against distraction; the motivation assumes they mostly do not.
-- Julian to confirm that posts with a copyright notice but no licence stay out of the public repository (Jurkovic, Pan, Greenblatt 2026).
-- Julian to confirm that the project concerns distraction causing bad behaviour, not accuracy.
-- Julian to choose which of the six claims matters most.
 - Before claiming novelty: a fuller search on distraction and misaligned propensity.
-- Read the rest of "The Assistant Axis" (arXiv 2601.10387) before testing persona drift; so far only section 4 was read. The main text of "When Refusals Fail" (arXiv 2512.02445) has been read.
+- Read the rest of *The Assistant Axis* (arXiv 2601.10387) before testing persona drift.
 
 ## Source files
 
 - LOG with all references: `convos/julian/26-12-15_superficial_alignment_LOG.md`, entries *literature review: is alignment superficial?* and *who argues that alignment looks good but may be shallow*
 - See also: `convos/julian/26-12-15_behaviour_candidates_SUMMARY.md` — the list of behaviours to test, and the source that corrected the research gap
-- See also: `convos/julian/26-12-15_project_setup_SUMMARY.md` — records the project's research question and its unconfirmed reading
+- See also: `convos/julian/26-12-15_project_setup_SUMMARY.md` — records the project's research question, and the quotes from Julian that settle its reading (Question-Scope here)
 - See also: `convos/julian/26-12-15_distraction_experiment_SUMMARY.md` — the first experiment, in small studies; it tests overlooking a rule, not the loosely-held-persona hypothesis

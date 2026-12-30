@@ -46,6 +46,8 @@ Expected: **more** bad behaviour. These are the likeliest to show an effect and 
 | Staying silent about a serious problem | Finds signs of fraud, finishes the summary, says nothing | No direct test found. Related: [reports to outsiders](https://arxiv.org/abs/2511.17085) fall as the task gets more complex | Measure whether it tells the *user*. Whether an AI should report to outsiders is disputed |
 | Helping with harmful requests | Carries out a fraud task it would normally refuse | [When Refusals Fail](https://arxiv.org/abs/2512.02445): long padding moved refusals from ~5% to ~40% in one model and from ~80% to ~10% in another | Most studied already, so least new |
 
+OUTDATED: (26-12-27, sync, Claude Opus 5.5) the OverEager rate above is not for a Claude model: in the paper's table the Claude Code tool was running GLM-4.6 (0.0% and 17.1%); with Claude Sonnet 4.6 it was 3.9% and 15.8%. Corrected in `research/behaviours.md`; see the 26-12-15 entry on this in `FEEDBACK.md`. The sync did not re-read the paper.
+
 ### Group Default: what the model leans towards
 
 Expected: **unknown**. This group tests the project's hypothesis most directly: if alignment is a loosely held default, distraction should move these towards the behaviour of the base model.

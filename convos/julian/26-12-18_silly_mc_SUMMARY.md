@@ -1,6 +1,6 @@
 # SUMMARY: Silly multiple-choice eval (exploratory, unrelated to distraction)
 
-**Last updated:** 26-12-18 (topic opened; ideas for generating the dataset, nothing built)
+**Last updated:** 26-12-27 (sync: source files section added; listed in FUTURE_WORK.md)
 
 Julian wants an exploratory eval: models answer a series of semi-nonsensical / joke multiple-choice questions in one multi-turn conversation. Variant: after each answer the user says whether it was correct, set to always true, always false or random. There is no hypothesis; effects are to be found with statistics or unsupervised methods, with a low bar for discovery and follow-up experiments on anything interesting.
 
@@ -16,3 +16,7 @@ Open questions for Julian:
 - Does "answer key" mean the answer options, or does the user also give the correct answer?
 - Should answerability be a controlled attribute? I expect feedback effects to differ most along it [assumed].
 - Paired design (same question sequences under each feedback condition) and a held-out replication batch, because a low discovery bar will produce false positives.
+
+## Source files
+
+- LOG: `convos/julian/26-12-18_silly_mc_LOG.md`
